@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="RCカーの駆動系とギア比の基本 — TECHNOLOGY HUBの技術ブログ。">
+<title>RCカーの駆動系とギア比の基本 | TECHNOLOGY HUB</title><style>
+:root{--navy:#12345a;--blue:#1769aa;--cyan:#42a5d9;--ink:#1d2b3a;--muted:#637487;--line:#dce5ed;--bg:#f4f7fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.8}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.topline{height:5px;background:linear-gradient(90deg,#12345a,#2385c4,#73c5e8)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:1060px;margin:auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--navy)}
+.mark{width:40px;height:40px;border-radius:9px;background:var(--navy);display:grid;place-items:center;color:#fff;font-weight:800}
+.brand strong{display:block;letter-spacing:.08em;font-size:16px}.brand small{display:block;color:#718297;font-size:10px}
+.navlinks{display:flex;gap:20px;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:42px 22px 70px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--blue);font-weight:800}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.3;color:var(--navy);margin:8px 0 12px}
+.lead{font-size:16px;color:#526579;max-width:740px}
+.meta{font-size:12px;color:#8191a1;margin:15px 0 24px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;margin:20px 0;box-shadow:0 10px 26px #17395b0c}
+h2{font-size:22px;color:var(--navy);margin:30px 0 10px}
+h3{font-size:17px;color:var(--navy);margin:22px 0 8px}
+p,li{font-size:15px}
+ul,ol{padding-left:1.4em}
+.note{border-left:4px solid var(--cyan);background:#eaf4fa;padding:13px 16px;border-radius:0 8px 8px 0;color:#35536c;font-size:14px;margin:18px 0}
+code{background:#edf2f6;padding:2px 5px;border-radius:4px;font-size:.92em}
+pre{background:#102b47;color:#e5f3ff;padding:17px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.6}
+.back{display:inline-block;margin-top:25px;font-weight:700}
+footer{background:#102b47;color:#d4e2ed;padding:25px 22px;text-align:center;font-size:11px}
+@media(max-width:600px){.navlinks{gap:10px;font-size:11px}.brand strong{font-size:13px}.wrap{padding:30px 18px 55px}}
+</style></head>
+<body><div class="topline"></div><header><nav class="nav">
+<a class="brand" href="index.html"><span class="mark">TH</span><span><strong>TECHNOLOGY HUB</strong><small>テクノロジーと創造の実験室</small></span></a>
+<div class="navlinks"><a href="index.html">ホーム</a><a href="blog.html">ブログ一覧</a></div>
+</nav></header><main class="wrap"><div class="eyebrow">MECHANICAL DESIGN / GUIDE</div><h1>RCカーの駆動系とギア比の基本</h1><p class="lead">ギア比や寸法確認など、RCカーの機械設計で押さえたい基礎を解説します。</p>
+<div class="meta">RC CAR ENGINEERING　|　基礎解説・サンプル記事</div>
+
+<div class="panel"><strong>この記事のテーマ</strong><p>RCカーの駆動系を考えるときに知っておきたい、ギア比と設計検討の基本をまとめます。</p></div>
+<h2>ギア比の基本</h2>
+<p>一般に、モーター側のギアと車輪側のギアの歯数の比によって、回転数とトルクの関係が変わります。減速比を大きくすると車輪の回転数は下がり、理論上は車輪側のトルクを大きくできます（損失は別途考慮します）。</p>
+<div class="panel"><strong>計算の考え方</strong><p>単純な一段ギアの場合：</p><p><code>減速比 = 従動ギアの歯数 ÷ 駆動ギアの歯数</code></p><p>例：駆動側が 20T、従動側が 60T なら、減速比は 3:1 です。</p></div>
+<h2>設計前に確認すること</h2>
+<ul><li>モーターとギアの取り付け寸法</li><li>シャフト径とベアリング寸法</li><li>ギア同士の中心距離と歯形の適合</li><li>シャーシ内のスペースと整備性</li><li>使用する路面や走行条件</li></ul>
+<h2>試作・確認の進め方</h2>
+<p>最初は低負荷の状態で、手で回して干渉や引っ掛かりがないか確認します。その後、部品の固定状態や温度、異音などを確認しながら、無理のない範囲で段階的にテストします。</p>
+<div class="note">回転部や駆動部の試験では、指や衣服を近づけず、電源を切ってから調整してください。保護カバーを使い、メーカーの安全指示に従いましょう。</div>
+<h2>まとめ</h2><p>ギア比だけでなく、寸法・材料・固定方法・整備性まで含めて考えることが、安定した駆動系につながります。</p>
+
+<a class="back" href="blog.html">← ブログ一覧へ戻る</a></main><footer>© 2026 TECHNOLOGY HUB · テクノロジーと創造の実験室</footer></body></html>
