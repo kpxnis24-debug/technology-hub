@@ -28,6 +28,6 @@
 </main>
 <footer><div class="foot"><div><div class="foot-brand">TECHNOLOGY HUB</div><small>テクノロジーと創造の実験室</small><div class="notice">※掲載記事・連絡先は公開前に実際の内容へ差し替えてください。</div></div><div style="text-align:right"><small>© 2026 TECHNOLOGY HUB</small><br><button class="egg" id="egg" aria-label="ページの隠しマーク">◆</button></div></div></footer>
 <script>
-// 第一の発見：フッターの小さなマークを2回押すと、別の研究ノートページへ移動。
-let taps=0,timer;document.getElementById('egg').addEventListener('click',()=>{taps++;clearTimeout(timer);if(taps>=2){location.href='field-notes.html';return;}timer=setTimeout(()=>taps=0,1800);});
+// PUZZLE 01：フッターのシンボルを4秒以内に3回押すと研究ノートへ進みます。
+let taps=0,timer;document.getElementById('egg').addEventListener('click',()=>{taps++;clearTimeout(timer);if(taps>=3){location.href='field-notes.html';return;}timer=setTimeout(()=>taps=0,4000);});
 </script></body></html>
