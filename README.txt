@@ -1,4 +1,4 @@
-TECHNOLOGY HUB — AUTH SEQUENCE v10
+TECHNOLOGY HUB — AUTH SEQUENCE v11
 
 今回の変更:
 - 1ページ目: 3タッチ → 約3秒待機 → 2タッチ → 第一認証課題
@@ -12,3 +12,9 @@ ZIPを展開し、含まれる28ファイルをGitHubリポジトリのルート
 
 注意:
 GitHub Pagesは静的ホスティングです。JavaScriptとsessionStorageによる仕掛けはソース閲覧やブラウザー操作で回避可能な謎解き演出であり、本物のアクセス制御ではありません。
+
+
+v11修正:
+- 1ページ目のタッチ検出をclickイベントに統一し、iPad/Safariでのpointer/touch二重計測を回避
+- 3回目のタッチ後は待機状態に入り、3秒後の2タッチが完了するまでページ遷移しない
+- 第一認証課題の正解後だけarticle-esp32.htmlへ移動

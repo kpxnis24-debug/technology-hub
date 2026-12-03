@@ -4,16 +4,65 @@
 <button class="secret-trigger" id="secretTrigger" type="button" aria-label="隠された操作ポイント"></button>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gatebox"><div class="tag">AUTHORIZATION / PAGE 01</div><h2 id="gateTitle">FIRST AUTH CHALLENGE</h2><p>なぞなぞ：電子部品をつなぎ、電気信号を通す基板のことを英語で何という？</p><form id="gateForm"><input id="gateAnswer" autocomplete="off" placeholder="ANSWER" aria-label="認証の答え" required><button type="submit">VERIFY →</button></form><div class="status" id="gateStatus" aria-live="polite"></div></div></div>
 <script>(()=>{
- const btn=document.getElementById('secretTrigger'),status=document.getElementById('status'),gate=document.getElementById('gate'),answer=document.getElementById('gateAnswer');
+ const btn=document.getElementById('secretTrigger');
+ const status=document.getElementById('status');
+ const gate=document.getElementById('gate');
+ const answer=document.getElementById('gateAnswer');
  btn.style.setProperty('--secret-x',`${8+Math.random()*84}%`);
- let phase=0,count=0,last=0,timer=null;
- const reset=(msg)=>{clearTimeout(timer);phase=0;count=0;last=0;status.textContent=msg+' 最初からやり直してください。';};
- const wait=(ms,msg)=>{clearTimeout(timer);timer=setTimeout(()=>reset(msg),ms);};
- btn.addEventListener('pointerdown',e=>{e.preventDefault();if(phase===9)return;const now=performance.now();
-  if(phase===0){phase=1;count=1;last=now;status.textContent='最初のタッチ 1 / 3';wait(1200,'最初の3回が時間内に完了しませんでした。');return;}
-  if(phase===1){const gap=now-last;if(gap<180||gap>900){reset('最初の3回のリズムが違います。');return;}count++;last=now;status.textContent=`最初のタッチ ${count} / 3`;if(count===3){phase=2;status.textContent='3回確認。ここから約3秒待ってください。';wait(3800,'待機時間が長すぎます。');}else wait(1200,'最初の3回が時間内に完了しませんでした。');return;}
-  if(phase===2){const gap=now-last;if(gap<2700||gap>3300){reset('3秒の待機時間が違います。');return;}clearTimeout(timer);phase=3;count=1;last=now;status.textContent='後半のタッチ 1 / 2';wait(1200,'最後の2回が時間内に完了しませんでした。');return;}
-  if(phase===3){const gap=now-last;if(gap<180||gap>900){reset('最後の2回のリズムが違います。');return;}count++;last=now;if(count===2){clearTimeout(timer);phase=9;btn.style.display='none';status.textContent='第一段階クリア。認証課題を開きます。';gate.classList.add('show');answer.focus();} }
+ // iPad/Safariではclickを1回のタッチとして扱い、pointer/touchイベントの二重計測を避ける。
+ let phase=0,count=0,last=0,timer=null,locked=false;
+ const clear=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
+ const reset=(message)=>{
+   clear(); phase=0; count=0; last=0; locked=false;
+   status.textContent=message+' 最初からやり直してください。';
+ };
+ const arm=(ms,message)=>{clear();timer=setTimeout(()=>reset(message),ms);};
+ btn.addEventListener('click',(event)=>{
+   event.preventDefault();
+   if(locked || phase===9) return;
+   const now=Date.now();
+   if(phase===0){
+     phase=1;count=1;last=now;
+     status.textContent='最初のタッチ 1 / 3';
+     arm(1800,'最初の3回が時間内に完了しませんでした。');
+     return;
+   }
+   if(phase===1){
+     const gap=now-last;
+     if(gap<180||gap>1200){reset('最初の3回のリズムが違います。');return;}
+     count++;last=now;
+     status.textContent=`最初のタッチ ${count} / 3`;
+     if(count===3){
+       clear();phase=2;last=now;
+       status.textContent='3回確認。ここから3秒待ってください。';
+       arm(4200,'待機時間が長すぎます。');
+     } else arm(1800,'最初の3回が時間内に完了しませんでした。');
+     return;
+   }
+   if(phase===2){
+     const gap=now-last;
+     if(gap<2800||gap>3400){reset('3秒の待機時間が違います。');return;}
+     clear();phase=3;count=1;last=now;
+     status.textContent='後半のタッチ 1 / 2';
+     arm(1800,'最後の2回が時間内に完了しませんでした。');
+     return;
+   }
+   if(phase===3){
+     const gap=now-last;
+     if(gap<180||gap>1200){reset('最後の2回のリズムが違います。');return;}
+     count++;last=now;
+     if(count===2){
+       clear();locked=true;phase=9;btn.style.display='none';
+       status.textContent='第一段階クリア。認証課題を開きます。';
+       gate.classList.add('show');answer.focus();
+     }
+   }
  });
- document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(answer.value.trim().toLowerCase()==='circuit'){location.href='article-esp32.html';}else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';});
+ document.getElementById('gateForm').addEventListener('submit',(event)=>{
+   event.preventDefault();
+   if(answer.value.trim().toLowerCase()==='circuit'){
+     sessionStorage.setItem('th_auth1_complete_v11','yes');
+     location.assign('article-esp32.html');
+   } else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';
+ });
 })();</script></body></html>
