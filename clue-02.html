@@ -6,54 +6,65 @@
  const btn=document.getElementById('secretTrigger');
  const status=document.getElementById('gateStatus');
  const next=document.getElementById('researchLink');
- // Place the tiny control at a different point along the bottom edge each visit.
+ // The hidden point moves horizontally on each page load.
  btn.style.setProperty('--secret-x', `${8 + Math.random()*84}%`);
- let stage=0, count=0, lastTap=0, burstStart=0, timer=null;
+ let stage=0, lastTap=0, burstStart=0, burstCount=0, timer=null;
+ const cadence=[320,520,320,520,320,520];
+ const tolerance=180;
  const cancelTimer=()=>{ if(timer!==null){clearTimeout(timer);timer=null;} };
- const reset=(message)=>{
-   cancelTimer(); stage=0; count=0; lastTap=0; burstStart=0;
-   status.textContent=message || '操作を最初からやり直してください。';
- };
- const fail=(message)=>reset(message);
  const armTimeout=(ms,message)=>{
-   cancelTimer(); timer=setTimeout(()=>fail(message),ms);
+   cancelTimer();
+   timer=setTimeout(()=>fail(message),ms);
+ };
+ const fail=(message)=>{
+   cancelTimer(); stage=0; lastTap=0; burstStart=0; burstCount=0;
+   status.textContent=message+' 最初からやり直してください。';
  };
  btn.addEventListener('pointerdown',e=>{
    e.preventDefault();
    if(btn.disabled) return;
    const now=performance.now();
+
    if(stage===0){
      stage=1; lastTap=now;
-     status.textContent='';
-     armTimeout(1100,'最初の2回の間隔が長すぎます。最初からやり直してください。');
+     status.textContent='1 / 2';
+     armTimeout(1000,'最初の2回の間隔が長すぎます。');
      return;
    }
    if(stage===1){
      const gap=now-lastTap;
-     if(gap<180 || gap>1000){fail('タッチ間隔が違います。最初からやり直してください。');return;}
-     stage=2; lastTap=now;
-     armTimeout(3100,'待機時間が過ぎました。最初からやり直してください。');
+     if(gap<300 || gap>800){fail('最初のタッチ間隔が違います。');return;}
+     cancelTimer(); stage=2; lastTap=now;
+     status.textContent='待機中…';
+     armTimeout(2900,'待機時間が長すぎます。');
      return;
    }
    if(stage===2){
      const gap=now-lastTap;
-     if(gap<2000 || gap>3000){fail('待機時間が違います。最初からやり直してください。');return;}
-     stage=3; count=0; lastTap=now;
-     armTimeout(1000,'次の操作が遅すぎます。最初からやり直してください。');
+     if(gap<2000 || gap>2800){fail('待機時間が違います。');return;}
+     cancelTimer(); stage=3; lastTap=now;
+     status.textContent='次の操作を1秒以内に行ってください。';
+     armTimeout(1000,'次の操作が遅すぎます。');
      return;
    }
    if(stage===3){
      const gap=now-lastTap;
-     if(gap<120 || gap>1000){fail('操作のタイミングが違います。最初からやり直してください。');return;}
-     stage=4; count=0; lastTap=now; burstStart=now;
-     armTimeout(5000,'7回のタッチが5秒以内に完了しませんでした。');
+     if(gap<120 || gap>1000){fail('次のタッチのタイミングが違います。');return;}
+     // IMPORTANT: replace the 1-second timer with a fresh 5-second burst timer.
+     cancelTimer(); stage=4; burstCount=1; burstStart=now; lastTap=now;
+     status.textContent='連続タッチ 1 / 7';
+     armTimeout(5000,'7回の連続タッチが5秒以内に完了しませんでした。');
      return;
    }
    if(stage===4){
      const gap=now-lastTap;
-     if(gap<160 || gap>850 || now-burstStart>5000){fail('連続タッチの間隔が違います。最初からやり直してください。');return;}
-     count++; lastTap=now;
-     if(count===7){
+     const expected=cadence[burstCount-1];
+     if(now-burstStart>5000 || Math.abs(gap-expected)>tolerance){
+       fail('連続タッチのリズムが違います。'); return;
+     }
+     burstCount++; lastTap=now;
+     status.textContent=`連続タッチ ${burstCount} / 7`;
+     if(burstCount===7){
        cancelTimer(); stage=5;
        status.textContent='操作を確認しました。研究ノートへのリンクが有効になりました。';
        next.classList.add('ready');
