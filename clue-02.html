@@ -1,1 +1,57 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 02</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}a{display:inline-block;margin-top:18px;padding:12px 18px;background:#12618a;color:white;text-decoration:none;border-radius:6px;font-weight:700}.foot{font-size:11px;color:#66899e;margin-top:22px}</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 02 OF 04 · 02 / DIGITAL FABRICATION</div><h1>SECOND TRACE</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><a href="article-3dprint.html">研究ノートを調べる →</a><div class="foot">FRAGMENT 02 · SESSION PUZZLE</div></main></body></html>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 02</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}a{display:inline-block;margin-top:18px;padding:12px 18px;background:#12618a;color:white;text-decoration:none;border-radius:6px;font-weight:700}.foot{font-size:11px;color:#66899e;margin-top:22px}.secret-trigger{position:fixed;right:9px;bottom:9px;width:12px;height:12px;border:0;border-radius:50%;padding:0;background:#0a1b2a;opacity:.22;cursor:pointer;touch-action:manipulation}.secret-trigger:focus-visible{outline:2px solid #75d7ff;opacity:1}.gate-status{min-height:20px;font-size:10px;color:#66899e;margin-top:10px}.next-link{display:none}.next-link.ready{display:inline-block}
+</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 02 OF 04 · 02 / DIGITAL FABRICATION</div><h1>SECOND TRACE</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><a href="article-3dprint.html" id="researchLink" class="next-link">研究ノートを調べる →</a><div class="foot">FRAGMENT 02 · SESSION PUZZLE</div><div class="gate-status" id="gateStatus" aria-live="polite"></div></main>
+<button class="secret-trigger" id="secretTrigger" type="button" aria-label="隠された操作ポイント"></button>
+<script>
+(()=>{
+ const btn=document.getElementById('secretTrigger');
+ const status=document.getElementById('gateStatus');
+ const next=document.getElementById('researchLink');
+ let stage=0, taps=0, timer=null, lastTap=0;
+ const reset=(msg)=>{
+   stage=0; taps=0; lastTap=0;
+   clearTimeout(timer); timer=null;
+   status.textContent=msg||'';
+ };
+ btn.addEventListener('pointerdown',e=>{
+   e.preventDefault();
+   const now=Date.now();
+   if(stage===0){
+     taps++;
+     if(taps===1){
+       stage=1;
+       timer=setTimeout(()=>reset('操作を最初からやり直してください。'),7000);
+     }else if(taps===2){
+       stage=2; lastTap=now;
+       clearTimeout(timer);
+       timer=setTimeout(()=>reset('待機時間が長すぎます。最初からやり直してください。'),7000);
+     }
+     return;
+   }
+   if(stage===2){
+     const elapsed=now-lastTap;
+     if(elapsed<2000) return;
+     if(elapsed>7000){reset('時間切れです。');return;}
+     stage=3; clearTimeout(timer);
+     timer=setTimeout(()=>reset('1秒以内にタッチしてください。'),1000);
+     return;
+   }
+   if(stage===3){
+     if(now-lastTap>1000){reset('時間切れです。');return;}
+     stage=4; taps=1; lastTap=now;
+     clearTimeout(timer);
+     timer=setTimeout(()=>reset('7回のタッチが5秒以内に完了しませんでした。'),5000);
+     return;
+   }
+   if(stage===4){
+     if(now-lastTap>5000){reset('時間切れです。');return;}
+     taps++; lastTap=now;
+     if(taps===7){
+       clearTimeout(timer); timer=null; stage=5;
+       status.textContent='操作を確認しました。研究ノートへのリンクが有効になりました。';
+       next.classList.add('ready');
+       btn.disabled=true; btn.style.opacity='.08';
+     }
+   }
+ });
+})();
+</script></body></html>
