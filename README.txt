@@ -1,9 +1,19 @@
-TECHNOLOGY HUB ver.6
+TECHNOLOGY HUB - ARCADE EXPANSION V6
 
-公開方法：GitHubリポジトリのルートに、このフォルダ内のファイルを配置してください。
+ONLINE ARCADEには、TECHNOLOGY HUBで制作したオリジナルゲーム9作品を収録しています。
 
-謎解き：clue-01.html から4つの研究ノートへ進み、各ページに小さく表示される数字を2つずつ探します。数字と表示位置はブラウザーのセッションごとにランダムに決まります。terminal.html に8桁を入力するとラウンジに入れます。
+001 NEON RELIC
+002 BLOCK DROP
+003 NEON DASH
+004 PRECISION ARENA
+005 WILD TRACKER
+006 BLOCK BREAKER
+007 MAZE RUNNER
+008 STAR DRIFT
+009 JUMP MASTER
 
-ラウンジから離れて10秒以上経過して戻ると、数字・配置・認証状態をすべてリセットします。
+追加した4作品はHTML/CSS/JavaScriptの単体ページで、iPadのタッチ操作に対応する設計です。
+外部ゲームや外部AIサービスは使用していません。
 
-注意：GitHub Pagesの静的サイトで動くブラウザー内のゲーム演出です。本物のアクセス制御ではありません。ソースコードや開発者ツールから仕組みを確認できるため、秘密情報の保護には使えません。
+公開方法：ZIPを展開し、ファイルをGitHubリポジトリ直下へアップロードしてください。
+このZIPはGitHubへ自動公開していません。
