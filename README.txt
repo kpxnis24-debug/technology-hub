@@ -1,30 +1,14 @@
-TECHNOLOGY HUB - ARCADE EXPANSION V6
+TECHNOLOGY HUB — AUTH SEQUENCE v10
 
-ONLINE ARCADEには、TECHNOLOGY HUBで制作したオリジナルゲーム9作品を収録しています。
+今回の変更:
+- 1ページ目: 3タッチ → 約3秒待機 → 2タッチ → 第一認証課題
+- 2ページ目: 3タッチ → 約3秒待機 → 4タッチ → 約2秒待機 → 2タッチ → 第二認証課題
+- 第二認証成功後、すぐにパスワード画面へは進まず、第3・第4研究ノートの隠し文字ボタンを順番に押す
+- 第3研究ノート(article-rc.html)の隠し文字ボタン → clue-04.html → 最後の研究ノート(field-notes.html)の隠し文字ボタン → terminal.html
+- 8桁パスワード入力後にHideawayへ進む既存仕様は維持
 
-001 NEON RELIC
-002 BLOCK DROP
-003 NEON DASH
-004 PRECISION ARENA
-005 WILD TRACKER
-006 BLOCK BREAKER
-007 MAZE RUNNER
-008 STAR DRIFT
-009 JUMP MASTER
+アップロード:
+ZIPを展開し、含まれる28ファイルをGitHubリポジトリのルートへすべてアップロードしてください。同名ファイルは置き換えます。GitHub PagesはZIPを自動展開しません。
 
-追加した4作品はHTML/CSS/JavaScriptの単体ページで、iPadのタッチ操作に対応する設計です。
-外部ゲームや外部AIサービスは使用していません。
-
-公開方法：ZIPを展開し、ファイルをGitHubリポジトリ直下へアップロードしてください。
-このZIPはGitHubへ自動公開していません。
-
-
-SECURITY PUZZLE UPDATE V7
-clue-02.html: fixed the burst-timer transition; tightened the first tap interval; added a timed tap-rhythm check. This remains a client-side puzzle gate, not real authentication.
-
-SECURITY CHECK UPDATE (2026-12-03)
-- clue-01 now asks a short text-riddle answer before opening article-esp32.html.
-- clue-02 retains its timed multi-touch sequence before enabling article-3dprint.html.
-- These are browser-side puzzle gates for a game-like hidden area, not secure authentication.
-- GitHub Pages is static hosting; source code and client-side checks can be inspected or altered.
-- No server-side authentication has been added.
+注意:
+GitHub Pagesは静的ホスティングです。JavaScriptとsessionStorageによる仕掛けはソース閲覧やブラウザー操作で回避可能な謎解き演出であり、本物のアクセス制御ではありません。

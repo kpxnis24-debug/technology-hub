@@ -1,20 +1,19 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 01</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}a{display:inline-block;margin-top:18px;padding:12px 18px;background:#12618a;color:white;text-decoration:none;border-radius:6px;font-weight:700}.foot{font-size:11px;color:#66899e;margin-top:22px}.gate{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:#020812ed;z-index:5}.gate.show{display:grid}.gatebox{width:min(460px,100%);padding:26px;border:1px solid #287aa0;border-radius:12px;background:#071522}.gatebox input{width:100%;padding:12px;margin-top:12px;background:#020b13;border:1px solid #276486;border-radius:6px;color:white;font:inherit}.gatebox button{padding:12px 16px;margin-top:12px;border:0;border-radius:6px;background:#12618a;color:white;font-weight:700}.gate-status{min-height:22px;color:#ffcc83;font-size:12px;margin-top:10px}</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 01 OF 04 · 01 / MICROCONTROLLER</div><h1>FIRST SIGNAL</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><button id="openGate" type="button" style="display:inline-block;margin-top:18px;padding:12px 18px;background:#12618a;color:white;border:0;border-radius:6px;font-weight:700;font-size:16px">研究ノートを調べる →</button><div class="foot">FRAGMENT 01 · SESSION PUZZLE</div></main>
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
- <div class="gatebox"><div class="tag">AUTHORIZATION / PAGE 01</div><h2 id="gateTitle">FIRST AUTH CHECK</h2>
- <p>なぞなぞ：電子部品をつなぎ、電気信号を通す基板のことを英語で何という？</p>
- <form id="gateForm"><input id="gateAnswer" autocomplete="off" placeholder="ANSWER" aria-label="認証の答え" required><button type="submit">VERIFY →</button></form>
- <div class="gate-status" id="gateStatus" aria-live="polite"></div>
- </div>
-</div>
-<script>
-(()=>{
- const gate=document.getElementById('gate');
- const answer=document.getElementById('gateAnswer');
- document.getElementById('openGate').addEventListener('click',()=>{gate.classList.add('show');answer.focus();});
- document.getElementById('gateForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  if(answer.value.trim().toLowerCase()==='circuit') location.href='article-esp32.html';
-  else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 01</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}.foot{font-size:11px;color:#66899e;margin-top:22px}.status{min-height:24px;color:#ffcc83;font-size:12px;margin-top:12px}.gate{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:#020812ed;z-index:5}.gate.show{display:grid}.gatebox{width:min(460px,100%);padding:26px;border:1px solid #287aa0;border-radius:12px;background:#071522}.gatebox input{width:100%;padding:12px;margin-top:12px;background:#020b13;border:1px solid #276486;border-radius:6px;color:white;font:inherit}.gatebox button{padding:12px 16px;margin-top:12px;border:0;border-radius:6px;background:#12618a;color:white;font-weight:700}.secret-trigger{position:fixed;left:var(--secret-x,50%);bottom:7px;width:10px;height:10px;border:0;border-radius:50%;padding:0;background:#0a1b2a;opacity:.10;cursor:pointer;touch-action:manipulation}.secret-trigger:active{opacity:.45}.secret-trigger:focus-visible{outline:2px solid #75d7ff;opacity:1}
+</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 01 OF 04 · 01 / MICROCONTROLLER</div><h1>FIRST SIGNAL</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><div class="foot">FRAGMENT 01 · SESSION PUZZLE</div><div class="status" id="status" aria-live="polite">ページのどこかにある小さなポイントを探してください。</div></main>
+<button class="secret-trigger" id="secretTrigger" type="button" aria-label="隠された操作ポイント"></button>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gatebox"><div class="tag">AUTHORIZATION / PAGE 01</div><h2 id="gateTitle">FIRST AUTH CHALLENGE</h2><p>なぞなぞ：電子部品をつなぎ、電気信号を通す基板のことを英語で何という？</p><form id="gateForm"><input id="gateAnswer" autocomplete="off" placeholder="ANSWER" aria-label="認証の答え" required><button type="submit">VERIFY →</button></form><div class="status" id="gateStatus" aria-live="polite"></div></div></div>
+<script>(()=>{
+ const btn=document.getElementById('secretTrigger'),status=document.getElementById('status'),gate=document.getElementById('gate'),answer=document.getElementById('gateAnswer');
+ btn.style.setProperty('--secret-x',`${8+Math.random()*84}%`);
+ let phase=0,count=0,last=0,timer=null;
+ const reset=(msg)=>{clearTimeout(timer);phase=0;count=0;last=0;status.textContent=msg+' 最初からやり直してください。';};
+ const wait=(ms,msg)=>{clearTimeout(timer);timer=setTimeout(()=>reset(msg),ms);};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();if(phase===9)return;const now=performance.now();
+  if(phase===0){phase=1;count=1;last=now;status.textContent='最初のタッチ 1 / 3';wait(1200,'最初の3回が時間内に完了しませんでした。');return;}
+  if(phase===1){const gap=now-last;if(gap<180||gap>900){reset('最初の3回のリズムが違います。');return;}count++;last=now;status.textContent=`最初のタッチ ${count} / 3`;if(count===3){phase=2;status.textContent='3回確認。ここから約3秒待ってください。';wait(3800,'待機時間が長すぎます。');}else wait(1200,'最初の3回が時間内に完了しませんでした。');return;}
+  if(phase===2){const gap=now-last;if(gap<2700||gap>3300){reset('3秒の待機時間が違います。');return;}clearTimeout(timer);phase=3;count=1;last=now;status.textContent='後半のタッチ 1 / 2';wait(1200,'最後の2回が時間内に完了しませんでした。');return;}
+  if(phase===3){const gap=now-last;if(gap<180||gap>900){reset('最後の2回のリズムが違います。');return;}count++;last=now;if(count===2){clearTimeout(timer);phase=9;btn.style.display='none';status.textContent='第一段階クリア。認証課題を開きます。';gate.classList.add('show');answer.focus();} }
  });
-})();
-</script></body></html>
+ document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();if(answer.value.trim().toLowerCase()==='circuit'){location.href='article-esp32.html';}else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';});
+})();</script></body></html>

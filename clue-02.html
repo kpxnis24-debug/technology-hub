@@ -1,76 +1,23 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 02</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}a{display:inline-block;margin-top:18px;padding:12px 18px;background:#12618a;color:white;text-decoration:none;border-radius:6px;font-weight:700}.foot{font-size:11px;color:#66899e;margin-top:22px}.secret-trigger{position:fixed;left:var(--secret-x,50%);bottom:7px;transform:translateX(-50%);width:9px;height:9px;border:0;border-radius:50%;padding:0;background:#0a1b2a;opacity:.10;cursor:pointer;touch-action:manipulation}.secret-trigger:active{opacity:.45}.secret-trigger:focus-visible{outline:2px solid #75d7ff;opacity:1}.gate-status{min-height:20px;font-size:10px;color:#66899e;margin-top:10px}.next-link{display:none}.next-link.ready{display:inline-block}
-</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 02 OF 04 · 02 / DIGITAL FABRICATION</div><h1>SECOND TRACE</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><a href="article-3dprint.html" id="researchLink" class="next-link">研究ノートを調べる →</a><div class="foot">FRAGMENT 02 · SESSION PUZZLE</div><div class="gate-status" id="gateStatus" aria-live="polite"></div></main>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECRET KEY HUNT / 02</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}.foot{font-size:11px;color:#66899e;margin-top:22px}.status{min-height:24px;color:#ffcc83;font-size:12px;margin-top:12px}.secret-trigger{position:fixed;left:var(--secret-x,50%);bottom:7px;width:10px;height:10px;border:0;border-radius:50%;padding:0;background:#0a1b2a;opacity:.10;cursor:pointer;touch-action:manipulation}.secret-trigger:active{opacity:.45}.secret-trigger:focus-visible{outline:2px solid #75d7ff;opacity:1}.gate{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:#020812ed;z-index:5}.gate.show{display:grid}.gatebox{width:min(460px,100%);padding:26px;border:1px solid #287aa0;border-radius:12px;background:#071522}.gatebox input{width:100%;padding:12px;margin-top:12px;background:#020b13;border:1px solid #276486;border-radius:6px;color:white;font:inherit}.gatebox button{padding:12px 16px;margin-top:12px;border:0;border-radius:6px;background:#12618a;color:white;font-weight:700}
+</style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 02 OF 04 · 02 / DIGITAL FABRICATION</div><h1>SECOND TRACE</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><div class="foot">FRAGMENT 02 · SESSION PUZZLE</div><div class="status" id="status" aria-live="polite">隠された操作ポイントを探してください。</div></main>
 <button class="secret-trigger" id="secretTrigger" type="button" aria-label="隠された操作ポイント"></button>
-<script>
-(()=>{
- const btn=document.getElementById('secretTrigger');
- const status=document.getElementById('gateStatus');
- const next=document.getElementById('researchLink');
- // The hidden point moves horizontally on each page load.
- btn.style.setProperty('--secret-x', `${8 + Math.random()*84}%`);
- let stage=0, lastTap=0, burstStart=0, burstCount=0, timer=null;
- const cadence=[320,520,320,520,320,520];
- const tolerance=180;
- const cancelTimer=()=>{ if(timer!==null){clearTimeout(timer);timer=null;} };
- const armTimeout=(ms,message)=>{
-   cancelTimer();
-   timer=setTimeout(()=>fail(message),ms);
- };
- const fail=(message)=>{
-   cancelTimer(); stage=0; lastTap=0; burstStart=0; burstCount=0;
-   status.textContent=message+' 最初からやり直してください。';
- };
- btn.addEventListener('pointerdown',e=>{
-   e.preventDefault();
-   if(btn.disabled) return;
-   const now=performance.now();
-
-   if(stage===0){
-     stage=1; lastTap=now;
-     status.textContent='1 / 2';
-     armTimeout(1000,'最初の2回の間隔が長すぎます。');
-     return;
-   }
-   if(stage===1){
-     const gap=now-lastTap;
-     if(gap<300 || gap>800){fail('最初のタッチ間隔が違います。');return;}
-     cancelTimer(); stage=2; lastTap=now;
-     status.textContent='待機中…';
-     armTimeout(2900,'待機時間が長すぎます。');
-     return;
-   }
-   if(stage===2){
-     const gap=now-lastTap;
-     if(gap<2000 || gap>2800){fail('待機時間が違います。');return;}
-     cancelTimer(); stage=3; lastTap=now;
-     status.textContent='次の操作を1秒以内に行ってください。';
-     armTimeout(1000,'次の操作が遅すぎます。');
-     return;
-   }
-   if(stage===3){
-     const gap=now-lastTap;
-     if(gap<120 || gap>1000){fail('次のタッチのタイミングが違います。');return;}
-     // IMPORTANT: replace the 1-second timer with a fresh 5-second burst timer.
-     cancelTimer(); stage=4; burstCount=1; burstStart=now; lastTap=now;
-     status.textContent='連続タッチ 1 / 7';
-     armTimeout(5000,'7回の連続タッチが5秒以内に完了しませんでした。');
-     return;
-   }
-   if(stage===4){
-     const gap=now-lastTap;
-     const expected=cadence[burstCount-1];
-     if(now-burstStart>5000 || Math.abs(gap-expected)>tolerance){
-       fail('連続タッチのリズムが違います。'); return;
-     }
-     burstCount++; lastTap=now;
-     status.textContent=`連続タッチ ${burstCount} / 7`;
-     if(burstCount===7){
-       cancelTimer(); stage=5;
-       status.textContent='操作を確認しました。研究ノートへのリンクが有効になりました。';
-       next.classList.add('ready');
-       btn.disabled=true; btn.style.opacity='.04';
-     }
-   }
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gatebox"><div class="tag">AUTHORIZATION / PAGE 02</div><h2 id="gateTitle">SECOND AUTH CHALLENGE</h2><p>問題：3Dプリンターで、ノズルから押し出して造形に使う細いひも状の材料を何と呼ぶ？</p><form id="gateForm"><input id="gateAnswer" autocomplete="off" placeholder="ANSWER" aria-label="第二認証の答え" required><button type="submit">VERIFY →</button></form><div class="status" id="gateStatus" aria-live="polite"></div></div></div>
+<script>(()=>{
+ const btn=document.getElementById('secretTrigger'),status=document.getElementById('status'),gate=document.getElementById('gate'),answer=document.getElementById('gateAnswer');
+ btn.style.setProperty('--secret-x',`${8+Math.random()*84}%`);
+ // Sequence: 3 taps, wait 3 seconds, 4 taps, wait 2 seconds, 2 taps.
+ let phase=0,count=0,last=0,timer=null;
+ const reset=(msg)=>{clearTimeout(timer);phase=0;count=0;last=0;status.textContent=msg+' 最初からやり直してください。';};
+ const arm=(ms,msg)=>{clearTimeout(timer);timer=setTimeout(()=>reset(msg),ms);};
+ const beginGroup=(nextPhase,firstCount,label)=>{phase=nextPhase;count=firstCount;last=performance.now();status.textContent=label;};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();if(phase===9)return;const now=performance.now();
+  if(phase===0){beginGroup(1,1,'第1グループ 1 / 3');arm(1200,'最初の3回が時間内に完了しませんでした。');return;}
+  if(phase===1){const gap=now-last;if(gap<180||gap>900){reset('第1グループのリズムが違います。');return;}count++;last=now;status.textContent=`第1グループ ${count} / 3`;if(count===3){phase=2;status.textContent='3回確認。約3秒待ってください。';arm(3800,'3秒の待機時間が長すぎます。');}else arm(1200,'第1グループが時間内に完了しませんでした。');return;}
+  if(phase===2){const gap=now-last;if(gap<2700||gap>3300){reset('最初の3秒待機が違います。');return;}clearTimeout(timer);beginGroup(3,1,'第2グループ 1 / 4');arm(1600,'第2グループが時間内に完了しませんでした。');return;}
+  if(phase===3){const gap=now-last;if(gap<180||gap>900){reset('第2グループのリズムが違います。');return;}count++;last=now;status.textContent=`第2グループ ${count} / 4`;if(count===4){phase=4;status.textContent='4回確認。約2秒待ってください。';arm(2800,'2秒の待機時間が長すぎます。');}else arm(1600,'第2グループが時間内に完了しませんでした。');return;}
+  if(phase===4){const gap=now-last;if(gap<1700||gap>2300){reset('2秒の待機時間が違います。');return;}clearTimeout(timer);beginGroup(5,1,'第3グループ 1 / 2');arm(1200,'最後の2回が時間内に完了しませんでした。');return;}
+  if(phase===5){const gap=now-last;if(gap<180||gap>900){reset('最後の2回のリズムが違います。');return;}count++;last=now;if(count===2){clearTimeout(timer);phase=9;btn.style.display='none';status.textContent='第二段階クリア。パスワード入力画面へ進みます。';gate.classList.add('show');answer.focus();}}
  });
-})();
-</script></body></html>
+ document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();const v=answer.value.trim().toLowerCase();if(v==='filament'||v==='フィラメント'){sessionStorage.setItem('th_auth2_complete_v10','yes');location.href='clue-03.html';}else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';});
+})();</script></body></html>
