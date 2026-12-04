@@ -1,6 +1,124 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIRST SIGNAL | TECHNOLOGY HUB</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SECRET KEY HUNT / 01</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f4f7fa;color:#1d2b3a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:20px}main{width:min(760px,100%);background:#fff;border:1px solid #dce5ed;border-radius:16px;padding:clamp(22px,5vw,40px);box-shadow:0 16px 44px #17395b12}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.tag{font-size:10px;letter-spacing:.18em;color:#668096;font-weight:800}h1{margin:8px 0;color:#12345a;font-size:clamp(28px,5vw,38px);letter-spacing:.04em}.signal{display:flex;align-items:center;gap:12px}.code{display:flex;align-items:center;border:1px solid #dce5ed;border-radius:8px;background:#f7fafc;padding:5px 8px;gap:7px;font:700 17px ui-monospace,monospace;color:#7890a2}.code button{border:0;background:transparent;color:#1769aa;font:800 17px ui-monospace,monospace;padding:4px 3px;cursor:pointer;border-radius:4px}.code button:focus-visible{outline:2px solid #1769aa;outline-offset:2px}.timer{min-width:70px;text-align:center;border:1px solid #dce5ed;border-radius:8px;padding:8px 10px;background:#fff;color:#526579;font:600 14px ui-monospace,monospace;font-variant-numeric:tabular-nums}p{color:#637487;line-height:1.8}.board-wrap{margin:26px auto 0;max-width:390px}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{aspect-ratio:1;border:1px solid #a92f35;border-radius:9px;background:#c83d43;box-shadow:inset 0 -4px 0 #9e2e35;cursor:pointer;transition:background .15s,border-color .15s,transform .12s;touch-action:manipulation}.tile:active{transform:scale(.97)}.tile:disabled{cursor:default}.tile.on{background:#278bd0;border-color:#1769aa;box-shadow:inset 0 -4px 0 #1769aa,0 0 14px #278bd044}.tile:focus-visible{outline:3px solid #12345a;outline-offset:3px}.status{margin-top:20px;text-align:center;font:800 18px ui-monospace,monospace;letter-spacing:.18em;color:#a8b4bf;min-height:28px}.unlock{display:none;margin:14px auto 0;padding:13px 22px;border:0;border-radius:8px;background:#1769aa;color:#fff;font-weight:800;letter-spacing:.08em;cursor:pointer}.unlock.show{display:block}.back{display:inline-block;margin-top:24px;color:#718297;font-size:12px;text-decoration:none}@media(max-width:480px){.signal{width:100%;justify-content:flex-start}.board{gap:8px}}
-</style></head><body><main><div class="top"><div><div class="tag">TECHNOLOGY HUB / SIGNAL INTERFACE</div><h1>FIRST SIGNAL</h1></div><div class="signal"><div class="code" aria-label="012"><span>0</span><span>1</span><button id="startButton" type="button" aria-label="2">2</button></div><div class="timer" id="timer">00:00</div></div></div><p>信号パネルを確認してください。</p><div class="board-wrap"><div class="board" id="board" aria-label="3 by 3 signal tile panel"><button class="tile" type="button" aria-label="Tile 1"></button><button class="tile" type="button" aria-label="Tile 2"></button><button class="tile" type="button" aria-label="Tile 3"></button><button class="tile" type="button" aria-label="Tile 4"></button><button class="tile" type="button" aria-label="Tile 5"></button><button class="tile" type="button" aria-label="Tile 6"></button><button class="tile" type="button" aria-label="Tile 7"></button><button class="tile" type="button" aria-label="Tile 8"></button><button class="tile" type="button" aria-label="Tile 9"></button></div><div class="status" id="status" aria-live="polite">NO SIGNAL</div><button class="unlock" id="unlockButton" type="button">UNLOCK →</button></div><a class="back" href="blog.html">← JOURNAL</a></main>
-<script>(()=>{const start=document.getElementById('startButton'),timer=document.getElementById('timer'),tiles=[...document.querySelectorAll('.tile')],status=document.getElementById('status'),unlock=document.getElementById('unlockButton'),target=[0,2,3,5,7];let started=false,completed=false,startAt=0,tick=null;tiles.forEach(t=>t.disabled=true);const update=()=>{const s=Math.floor((Date.now()-startAt)/1000);timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};start.addEventListener('click',()=>{if(started)return;started=true;start.disabled=true;start.style.opacity='.45';tiles.forEach(t=>t.disabled=false);startAt=Date.now();update();tick=setInterval(update,250)});const check=()=>{const active=tiles.map((t,i)=>t.classList.contains('on')?i:-1).filter(i=>i>=0);if(active.length===target.length&&target.every(i=>active.includes(i))){completed=true;clearInterval(tick);status.textContent='CLEAR';status.style.color='#1769aa';unlock.classList.add('show');tiles.forEach(t=>t.disabled=true);localStorage.setItem('th_signal_cleared_v1','yes')}};tiles.forEach(t=>t.addEventListener('click',()=>{if(!completed)t.classList.toggle('on'),check()}));unlock.addEventListener('click',()=>{localStorage.setItem('th_control_room_unlocked_v1','yes');location.href='index.html'})})();</script></body></html>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 15%,#12334d,#050c16 72%);color:#dff6ff;font-family:system-ui,sans-serif}
+main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}
+.tag{color:#58c8f4;font-size:11px;letter-spacing:.2em;line-height:2}
+h1{color:#75d7ff}
+p{color:#a9c6d8;line-height:1.9}
+.foot{font-size:11px;color:#66899e;margin-top:22px}
+.signal-line{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+.signal-numbers{display:inline-flex;align-items:center;gap:0}
+.signal-digit{appearance:none;border:0;padding:0;margin:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:default}
+.signal-digit.secret{cursor:default;touch-action:manipulation}
+.clock{font:inherit;letter-spacing:.08em;color:inherit;opacity:.78;font-variant-numeric:tabular-nums}
+.status{min-height:24px;color:#ffcc83;font-size:12px;margin-top:12px}
+.tile-area{display:none;margin-top:24px}
+.tile-area.show{display:block}
+.tile-title{font-size:11px;letter-spacing:.16em;color:#58c8f4;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(300px,100%)}
+.tile{aspect-ratio:1;border:1px solid #b73a42;border-radius:5px;background:#a92d38;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s}
+.tile.blue{background:#167bb2;border-color:#62cfff;box-shadow:0 0 12px #168cc766}
+.tile:focus-visible{outline:2px solid white;outline-offset:3px}
+.tile-result{font-size:12px;color:#a9c6d8;margin-top:12px;min-height:20px}
+@media(max-width:480px){.tag{letter-spacing:.13em;font-size:10px}.signal-line{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">SECRET KEY HUNT / PAGE 01 OF 04 · <span class="signal-line"><span class="signal-numbers"><span class="signal-digit">0</span><span class="signal-digit">1</span><button class="signal-digit secret" id="secretTwo" type="button" aria-label="2">2</button></span><span class="clock" id="clock" aria-label="timer">00:00</span></span> / MICROCONTROLLER</div>
+  <h1>FIRST SIGNAL</h1>
+  <p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p>
+  <p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p>
+  <div class="foot">FRAGMENT 01 · SESSION PUZZLE</div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <section class="tile-area" id="tileArea" aria-label="タイルパズル">
+    <div class="tile-title">SIGNAL PATTERN</div>
+    <div class="tiles" id="tiles">
+      <button class="tile" type="button" aria-label="左上"></button>
+      <button class="tile" type="button" aria-label="上中央"></button>
+      <button class="tile" type="button" aria-label="右上"></button>
+      <button class="tile" type="button" aria-label="左中央"></button>
+      <button class="tile" type="button" aria-label="中央"></button>
+      <button class="tile" type="button" aria-label="右中央"></button>
+      <button class="tile" type="button" aria-label="左下"></button>
+      <button class="tile" type="button" aria-label="下中央"></button>
+      <button class="tile" type="button" aria-label="右下"></button>
+    </div>
+    <div class="tile-result" id="tileResult" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(()=>{
+  const secret=document.getElementById('secretTwo');
+  const clock=document.getElementById('clock');
+  const status=document.getElementById('status');
+  const tileArea=document.getElementById('tileArea');
+  const tiles=[...document.querySelectorAll('.tile')];
+  const tileResult=document.getElementById('tileResult');
+  const target=new Set([0,2,3,5,7]);
+  let phase=0, taps=0, last=0, start=0, interval=null, timeout=null, complete=false;
+  const clearTimeouts=()=>{if(timeout!==null){clearTimeout(timeout);timeout=null;}};
+  const stopClock=()=>{if(interval!==null){clearInterval(interval);interval=null;}};
+  const elapsed=()=>Math.floor((Date.now()-start)/1000);
+  const showClock=()=>{
+    const n=elapsed();
+    clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  };
+  const reset=()=>{
+    clearTimeouts();stopClock();phase=0;taps=0;last=0;start=0;
+    clock.textContent='00:00';
+  };
+  const fail=()=>{reset();};
+  const arm=(ms)=>{clearTimeouts();timeout=setTimeout(fail,ms);};
+  secret.addEventListener('click',()=>{
+    if(complete)return;
+    const now=Date.now();
+    if(phase===0){
+      start=now;interval=setInterval(showClock,250);
+      phase=1;taps=1;last=now;arm(1800);return;
+    }
+    if(phase===1){
+      const gap=now-last;
+      if(gap<180||gap>1200){fail();return;}
+      taps++;last=now;
+      if(taps===3){clearTimeouts();phase=2;last=now;arm(4200);}
+      else arm(1800);
+      return;
+    }
+    if(phase===2){
+      const gap=now-last;
+      if(gap<2800||gap>3400){fail();return;}
+      clearTimeouts();phase=3;taps=1;last=now;arm(1800);return;
+    }
+    if(phase===3){
+      const gap=now-last;
+      if(gap<180||gap>1200){fail();return;}
+      taps++;last=now;
+      if(taps===2){
+        clearTimeouts();stopClock();showClock();complete=true;
+        secret.disabled=true;tileArea.classList.add('show');
+        status.textContent='';
+      }
+    }
+  });
+  tiles.forEach((tile,index)=>{
+    tile.addEventListener('click',()=>{
+      tile.classList.toggle('blue');
+      const selected=new Set(tiles.map((t,i)=>t.classList.contains('blue')?i:-1).filter(i=>i>=0));
+      if(selected.size===target.size && [...target].every(i=>selected.has(i))){
+        tileResult.textContent='PATTERN ACCEPTED';
+      }else{
+        tileResult.textContent='';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
