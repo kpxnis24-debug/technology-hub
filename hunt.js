@@ -49,36 +49,4 @@
     }
   }
 
-  // On returning to the lounge, expire the session if the tab was away for 10+ seconds.
-  if (location.pathname.endsWith('hideaway.html')) {
-    if (localStorage.getItem('th_backup_lounge_unlocked_v1') === 'yes') return;
-    const expire = () => {
-      sessionStorage.removeItem(DATA_KEY);
-      sessionStorage.removeItem('th_hideaway_unlocked_v6');
-      sessionStorage.removeItem(AWAY_KEY);
-      location.replace('terminal.html?expired=1');
-    };
-    const awayAt = Number(sessionStorage.getItem(AWAY_KEY) || 0);
-    if (awayAt && Date.now() - awayAt >= 10000) { expire(); return; }
-    sessionStorage.removeItem(AWAY_KEY);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') sessionStorage.setItem(AWAY_KEY, String(Date.now()));
-      else {
-        const t = Number(sessionStorage.getItem(AWAY_KEY) || 0);
-        if (t && Date.now() - t >= 10000) expire();
-        else sessionStorage.removeItem(AWAY_KEY);
-      }
-    });
-    let internalNavigation = false;
-    document.addEventListener('click', event => {
-      const link = event.target.closest('a[href]');
-      if (link) {
-        try { internalNavigation = new URL(link.href, location.href).origin === location.origin; }
-        catch {}
-      }
-    });
-    window.addEventListener('pagehide', () => {
-      if (!internalNavigation) sessionStorage.setItem(AWAY_KEY, String(Date.now()));
-    });
-  }
 })();

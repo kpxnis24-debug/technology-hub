@@ -12,4 +12,4 @@ function finish(){stop();if(roundHits>=goal){$('msg').textContent=`STAGE ${stage
 $('start').addEventListener('click',()=>{if(active)return;time=30;roundHits=0;goal=7+stage*2;active=true;$('msg').textContent=`STAGE ${stage}：${goal}回タッチしよう！`;place();ui();$('start').textContent='PLAYING…';timer=setInterval(()=>{time--;ui();if(time<=0)finish()},1000)});
 target.addEventListener('pointerdown',e=>{if(!active)return;e.preventDefault();const r=target.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dist=Math.hypot(e.clientX-cx,e.clientY-cy),ratio=dist/(r.width/2);let pts=ratio<.18?10:ratio<.42?7:ratio<.72?5:2;score+=pts;roundHits++;$('msg').textContent=`+${pts} POINTS　${roundHits}/${goal} HIT`;if(score>best){best=score;localStorage.setItem('precisionArenaBest',best)}if(roundHits>=goal){finish()}else place();ui()});
 $('reset').addEventListener('click',()=>{stop();stage=1;score=0;time=30;roundHits=0;$('msg').textContent='リセットしました。STARTで競技開始！';$('start').textContent='START';ui()});ui();})();
-</script></body></html>
+</script><script src="lounge-guard.js"></script></body></html>

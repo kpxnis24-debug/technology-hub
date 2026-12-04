@@ -25,3 +25,9 @@ Technology and Creative Laboratory
 - 通常ルートのラウンジ解放は sessionStorage に統一し、タブ内でのページ移動を許可。
 - ラウンジ内ページのアクセス判定は通常セッションまたはバックアップコードの解放状態を許可。
 - 通常ルートでは10秒ロックを維持し、バックアップコード経由のみ継続利用可能。
+
+
+## v30 lounge session guard
+- Shared 10-second away-tab timeout now runs on all lounge pages.
+- Internal movement between lounge pages keeps access.
+- Backup-code access remains persistent and bypasses the normal timeout.
