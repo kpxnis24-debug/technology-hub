@@ -6,7 +6,7 @@
 main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0;border-radius:14px;background:#071522;box-shadow:0 0 45px #0876a833}
 .tag{color:#58c8f4;font-size:11px;letter-spacing:.2em;line-height:2}h1{color:#75d7ff}p{color:#a9c6d8;line-height:1.9}
 .signal-line{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}.signal-numbers{display:inline-flex;align-items:center;gap:0}
-.signal-digit{appearance:none;border:0;padding:0;margin:0;background:transparent;color:#58c8f4;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:default}
+.signal-digit{appearance:none;border:0;padding:0 3px;margin:0;background:transparent;color:#58c8f4;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer}
 .clock{font:inherit;letter-spacing:.08em;color:#8db4c8;font-variant-numeric:tabular-nums}
 .tile-area{display:none;margin-top:24px}.tile-area.show{display:block}.tile-title{font-size:11px;letter-spacing:.16em;color:#58c8f4;margin-bottom:12px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(300px,100%)}
@@ -16,10 +16,10 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
 .unlock{display:none;margin-top:14px;padding:11px 18px;border:0;border-radius:6px;background:#147ba8;color:#fff;font-weight:800;cursor:pointer}.unlock.show{display:inline-block}
 @media(max-width:480px){.tag{letter-spacing:.13em;font-size:10px}.signal-line{gap:8px}}
 </style></head><body><main>
-<div class="tag">SECRET KEY HUNT / PAGE 01 OF 04 · <span class="signal-line"><span class="signal-numbers"><span class="signal-digit">0</span><span class="signal-digit">1</span><button class="signal-digit" id="secretTwo" type="button" aria-label="2">2</button></span><span class="clock" id="clock">00:00</span></span> / MICROCONTROLLER</div>
+<div class="tag">SECRET KEY HUNT / PAGE 01 OF 04 · <span class="signal-line"><span class="signal-numbers"><button class="signal-digit" type="button" data-step="right-one" aria-label="右の1">1</button><button class="signal-digit" type="button" data-step="left-one" aria-label="左の1">1</button><button class="signal-digit" type="button" data-step="center-four" aria-label="真ん中の4">4</button><button class="signal-digit" type="button" data-step="last-two" aria-label="最後の2">2</button></span></span> / MICROCONTROLLER</div>
 <h1>FIRST SIGNAL</h1>
 <p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p>
-<p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p>
+<p>表示された数字を、右の1 → 左の1 → 真ん中の4 → 最後の2 の順に押してください。時間制限はありません。</p>
 <div class="status" id="status" aria-live="polite"></div>
 <section class="tile-area" id="tileArea"><div class="tile-title">SIGNAL PATTERN</div>
 <div class="tiles" id="tiles">
@@ -32,21 +32,35 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
 </main>
 <script>
 (()=>{
- const secret=document.getElementById('secretTwo'),clock=document.getElementById('clock'),status=document.getElementById('status');
- const area=document.getElementById('tileArea'),tiles=[...document.querySelectorAll('.tile')],result=document.getElementById('tileResult'),unlock=document.getElementById('unlock');
- const target=new Set([0,2,3,5,7]);let phase=0,count=0,last=0,start=0,interval=null,timer=null,done=false;
- const stop=()=>{if(interval){clearInterval(interval);interval=null;}if(timer){clearTimeout(timer);timer=null;}};
- const tick=()=>{let n=Math.floor((Date.now()-start)/1000);clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
- const reset=()=>{stop();phase=0;count=0;last=0;start=0;clock.textContent='00:00';};
- const arm=(ms)=>{if(timer)clearTimeout(timer);timer=setTimeout(reset,ms);};
- secret.addEventListener('click',()=>{
-  if(done)return;const now=Date.now();
-  if(phase===0){start=now;interval=setInterval(tick,200);phase=1;count=1;last=now;arm(1500);return;}
-  if(phase===1){let gap=now-last;if(gap<180||gap>1100){reset();return;}count++;last=now;if(count===3){phase=2;arm(4200);}else arm(1500);return;}
-  if(phase===2){let gap=now-last;if(gap<2800||gap>3400){reset();return;}if(timer)clearTimeout(timer);phase=3;count=1;last=now;arm(1500);return;}
-  if(phase===3){let gap=now-last;if(gap<180||gap>1100){reset();return;}count++;last=now;if(count===2){stop();tick();done=true;secret.disabled=true;area.classList.add('show');status.textContent='';}}
- });
- tiles.forEach((tile)=>tile.addEventListener('click',()=>{
+ const buttons=[...document.querySelectorAll('[data-step]')];
+ const status=document.getElementById('status');
+ const area=document.getElementById('tileArea');
+ const tiles=[...document.querySelectorAll('.tile')];
+ const result=document.getElementById('tileResult');
+ const unlock=document.getElementById('unlock');
+ const sequence=['right-one','left-one','center-four','last-two'];
+ const target=new Set([0,2,3,5,7]);
+ let progress=0,done=false;
+ const reset=()=>{
+   progress=0;
+   buttons.forEach(b=>b.disabled=false);
+   status.textContent='順番を確認して、もう一度試してください。';
+ };
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+   if(done)return;
+   const step=button.dataset.step;
+   if(step!==sequence[progress]){reset();return;}
+   button.disabled=true;
+   progress++;
+   status.textContent=`SIGNAL ${progress} / 4`;
+   if(progress===4){
+     done=true;
+     buttons.forEach(b=>b.disabled=true);
+     status.textContent='SIGNAL COMPLETE';
+     area.classList.add('show');
+   }
+ }));
+ tiles.forEach(tile=>tile.addEventListener('click',()=>{
   if(unlock.classList.contains('show'))return;
   tile.classList.toggle('blue');
   const selected=new Set(tiles.map((t,i)=>t.classList.contains('blue')?i:-1).filter(i=>i>=0));
