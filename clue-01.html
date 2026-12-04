@@ -67,6 +67,6 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
   if(selected.size===target.size&&[...target].every(i=>selected.has(i))){result.textContent='CLEAR';unlock.classList.add('show');}
   else result.textContent='';
  }));
- unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v1','yes');location.href='index.html';});
+ unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v2','yes');location.href='index.html';});
 })();
 </script></body></html>
