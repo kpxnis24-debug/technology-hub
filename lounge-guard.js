@@ -7,14 +7,16 @@
   const TERMINAL = 'terminal.html?expired=1';
   const hasBackup = () => localStorage.getItem(BACKUP) === 'yes';
   const hasAuth = () => sessionStorage.getItem(AUTH) === 'yes';
-  if (hasBackup()) return; // backup access intentionally remains persistent
   const expire = () => {
     sessionStorage.removeItem(AUTH);
+    localStorage.removeItem(BACKUP);
     sessionStorage.removeItem(AWAY);
     sessionStorage.removeItem('th_hunt_v6_1');
     location.replace(TERMINAL);
   };
-  if (!hasAuth()) { location.replace('terminal.html'); return; }
+  if (!hasAuth() && !hasBackup()) { location.replace('terminal.html'); return; }
+  // Backup-code access is an alternate entry method, not a timer bypass.
+  if (hasBackup() && !hasAuth()) sessionStorage.setItem(AUTH, 'yes');
   const previous = Number(sessionStorage.getItem(AWAY) || 0);
   if (previous && Date.now() - previous >= 10000) { expire(); return; }
   sessionStorage.removeItem(AWAY);

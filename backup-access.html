@@ -21,6 +21,8 @@ document.getElementById('form').addEventListener('submit',e=>{
  const value=document.getElementById('code').value.trim().toUpperCase();
  if(value==='BEYONDLIGHT'){
    localStorage.setItem('th_backup_lounge_unlocked_v1','yes');
+   sessionStorage.setItem('th_hideaway_unlocked_v6','yes');
+   sessionStorage.removeItem('th_lounge_away_v6_1');
    location.href='hideaway.html';
  }else{
    document.getElementById('status').textContent='ACCESS DENIED — CODE NOT RECOGNIZED';
