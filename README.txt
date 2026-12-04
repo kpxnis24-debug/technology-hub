@@ -18,3 +18,6 @@ v11修正:
 - 1ページ目のタッチ検出をclickイベントに統一し、iPad/Safariでのpointer/touch二重計測を回避
 - 3回目のタッチ後は待機状態に入り、3秒後の2タッチが完了するまでページ遷移しない
 - 第一認証課題の正解後だけarticle-esp32.htmlへ移動
+
+
+AUTH FLOW UPDATE v12: puzzle progression keys are unified under *_v11; index hidden trigger opens clue-01 rather than bypassing to field-notes. This is a browser-side puzzle, not real authentication.

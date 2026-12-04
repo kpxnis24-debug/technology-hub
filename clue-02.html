@@ -3,7 +3,7 @@
 </style></head><body><main><div class="tag">SECRET KEY HUNT / PAGE 02 OF 04 · 02 / DIGITAL FABRICATION</div><h1>SECOND TRACE</h1><p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p><p>数字の位置は訪問ごとに変わります。ページ全体をよく観察してみましょう。</p><div class="foot">FRAGMENT 02 · SESSION PUZZLE</div><div class="status" id="status" aria-live="polite">隠された操作ポイントを探してください。</div></main>
 <button class="secret-trigger" id="secretTrigger" type="button" aria-label="隠された操作ポイント"></button>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="gatebox"><div class="tag">AUTHORIZATION / PAGE 02</div><h2 id="gateTitle">SECOND AUTH CHALLENGE</h2><p>問題：3Dプリンターで、ノズルから押し出して造形に使う細いひも状の材料を何と呼ぶ？</p><form id="gateForm"><input id="gateAnswer" autocomplete="off" placeholder="ANSWER" aria-label="第二認証の答え" required><button type="submit">VERIFY →</button></form><div class="status" id="gateStatus" aria-live="polite"></div></div></div>
-<script>(()=>{
+<script>if(sessionStorage.getItem('th_auth1_complete_v11')!=='yes'){location.replace('clue-01.html');}else(()=>{
  const btn=document.getElementById('secretTrigger'),status=document.getElementById('status'),gate=document.getElementById('gate'),answer=document.getElementById('gateAnswer');
  btn.style.setProperty('--secret-x',`${8+Math.random()*84}%`);
  // Sequence: 3 taps, wait 3 seconds, 4 taps, wait 2 seconds, 2 taps.
@@ -19,5 +19,5 @@
   if(phase===4){const gap=now-last;if(gap<1700||gap>2300){reset('2秒の待機時間が違います。');return;}clearTimeout(timer);beginGroup(5,1,'第3グループ 1 / 2');arm(1200,'最後の2回が時間内に完了しませんでした。');return;}
   if(phase===5){const gap=now-last;if(gap<180||gap>900){reset('最後の2回のリズムが違います。');return;}count++;last=now;if(count===2){clearTimeout(timer);phase=9;btn.style.display='none';status.textContent='第二段階クリア。パスワード入力画面へ進みます。';gate.classList.add('show');answer.focus();}}
  });
- document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();const v=answer.value.trim().toLowerCase();if(v==='filament'||v==='フィラメント'){sessionStorage.setItem('th_auth2_complete_v10','yes');location.href='clue-03.html';}else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';});
+ document.getElementById('gateForm').addEventListener('submit',e=>{e.preventDefault();const v=answer.value.trim().toLowerCase();if(v==='filament'||v==='フィラメント'){sessionStorage.setItem('th_auth2_complete_v11','yes');location.href='clue-03.html';}else document.getElementById('gateStatus').textContent='認証できません。もう一度考えてください。';});
 })();</script></body></html>
