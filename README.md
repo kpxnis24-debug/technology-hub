@@ -31,3 +31,7 @@ Technology and Creative Laboratory
 - Shared 10-second away-tab timeout now runs on all lounge pages.
 - Internal movement between lounge pages keeps access.
 - Backup-code access remains persistent and bypasses the normal timeout.
+
+
+## v32 lounge lock
+The shared lounge guard now checks hidden-tab elapsed time on visibility, pagehide/pageshow, and focus events. It applies the same 10-second away limit to normal and backup access. Script URL is cache-busted with v=32.
