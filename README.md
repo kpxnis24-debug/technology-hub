@@ -1,2 +1,21 @@
 # technology-hub
 Technology and Creative Laboratory
+
+
+## v20 BACKUP ACCESS
+- ホーム画面フッターの ♦ から `backup-access.html` を開きます。
+- バックアップコード `BEYONDLIGHT` でラウンジへ進みます。
+- 成功後は localStorage に保存され、次回以降もラウンジへ入れます。
+- GitHub Pages上のクライアント側演出であり、本物のセキュリティ認証ではありません。
+
+
+## v21 完成フロー
+- ブログ一覧と3記事に、hunt.jsによる小さな数字を2つずつ表示（計8桁）。表示位置・数字の見た目は従来方式。
+- ESP32記事から clue-01.html（FIRST SIGNAL）へ進みます。
+- FIRST SIGNALは 2 を3回 → 約3秒待機 → 2回。成功後に3×3タイルを表示し、正解でCLEARとUNLOCKを表示。
+- UNLOCK後はホームへ戻り、⌘が有効になります。
+- ⌘から8桁キー入力（terminal.html）へ進み、正解するとCONTROL ROOMへ。
+- CONTROL ROOMにはCLASSIFIED ARCHIVE、SIGNAL MONITOR、FINAL PUZZLE、FINAL TRANSMISSIONを実装。最終回答はHOPE。
+- 最終メッセージ確認後、ラウンジへ進みます。
+- ホームの♦からBACKUP ACCESSへ進み、BEYONDLIGHTでラウンジを解除できます。ラウンジ内にもコードを表示。
+- ブラウザー内のlocalStorage/sessionStorageを使った謎解き演出であり、本物の認証ではありません。
