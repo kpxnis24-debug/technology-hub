@@ -21,3 +21,12 @@ v11修正:
 
 
 AUTH FLOW UPDATE v12: puzzle progression keys are unified under *_v11; index hidden trigger opens clue-01 rather than bypassing to field-notes. This is a browser-side puzzle, not real authentication.
+
+
+## v17 puzzle update
+- FIRST SIGNAL uses the 012 trigger, an elapsed timer, and a 3×3 tile puzzle.
+- Solving it enables the home CONTROL ROOM entry.
+- CONTROL ROOM final key: HOPE; the transmission opens the lounge.
+- Home ♦ opens BACKUP ACCESS with the shared recovery phrase BEYONDLIGHT.
+- Lounge access persists in the same browser and has no 10-second auto-lock.
+- This is a client-side puzzle experience, not secure authentication.
