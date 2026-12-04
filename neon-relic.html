@@ -22,7 +22,7 @@
 <div class="overlay" id="overlay"><div class="dialog"><div class="title">TECH HUB ORIGINALS</div><h1 id="dialogTitle">NEON RELIC</h1><p id="dialogText">エネルギー施設を探索して、3つのコアを集めよう。巡回ドローンを避けて出口へ！全3ステージを突破しよう。</p><button id="begin">START GAME</button></div></div>
 <script>
 (()=>{'use strict';
-if(sessionStorage.getItem('th_hideaway_unlocked_v6')!=='yes'){location.replace('terminal.html');return;}
+if(sessionStorage.getItem('th_hideaway_unlocked_v6')!=='yes'&&localStorage.getItem('th_backup_lounge_unlocked_v1')!=='yes'){location.replace('terminal.html');return;}
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const scoreEl=document.getElementById('score'),statusEl=document.getElementById('status'),stageEl=document.getElementById('stageLabel'),livesEl=document.getElementById('lives'),overlay=document.getElementById('overlay'),dialogTitle=document.getElementById('dialogTitle'),dialogText=document.getElementById('dialogText'),beginBtn=document.getElementById('begin');
 const W=800,H=500,keys={up:false,down:false,left:false,right:false};

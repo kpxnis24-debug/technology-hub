@@ -51,7 +51,7 @@
 
   // On returning to the lounge, expire the session if the tab was away for 10+ seconds.
   if (location.pathname.endsWith('hideaway.html')) {
-    if (localStorage.getItem('th_backup_lounge_unlocked_v1') === 'yes' || localStorage.getItem('th_hideaway_unlocked_v6') === 'yes') return;
+    if (localStorage.getItem('th_backup_lounge_unlocked_v1') === 'yes') return;
     const expire = () => {
       sessionStorage.removeItem(DATA_KEY);
       sessionStorage.removeItem('th_hideaway_unlocked_v6');

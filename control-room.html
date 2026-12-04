@@ -14,6 +14,6 @@ document.getElementById('archiveBtn').addEventListener('click',()=>document.getE
 document.getElementById('scanBtn').addEventListener('click',()=>{document.getElementById('scanStatus').textContent='DIAGNOSTIC COMPLETE — ALL SYSTEMS NOMINAL';});
 document.getElementById('finalForm').addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('finalAnswer').value.trim().toUpperCase()==='HOPE'){localStorage.setItem('th_final_puzzle_complete_v1','yes');document.getElementById('finalStatus').textContent='CLEAR — FINAL TRANSMISSION AVAILABLE';document.getElementById('transmitBtn').disabled=false;document.getElementById('transmitBtn').textContent='RECEIVE TRANSMISSION';}else document.getElementById('finalStatus').textContent='ACCESS DENIED — TRY AGAIN';});
 document.getElementById('transmitBtn').addEventListener('click',()=>document.getElementById('transmission').classList.add('show'));
-document.getElementById('loungeBtn').addEventListener('click',()=>{localStorage.setItem('th_hideaway_unlocked_v6','yes');location.href='hideaway.html';});
+document.getElementById('loungeBtn').addEventListener('click',()=>{sessionStorage.setItem('th_hideaway_unlocked_v6','yes');location.href='hideaway.html';});
 if(localStorage.getItem('th_final_puzzle_complete_v1')==='yes'){document.getElementById('transmitBtn').disabled=false;document.getElementById('transmitBtn').textContent='RECEIVE TRANSMISSION';document.getElementById('finalStatus').textContent='CLEAR';}
 </script></body></html>
