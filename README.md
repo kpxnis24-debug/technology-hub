@@ -35,3 +35,12 @@ Technology and Creative Laboratory
 
 ## v32 lounge lock
 The shared lounge guard now checks hidden-tab elapsed time on visibility, pagehide/pageshow, and focus events. It applies the same 10-second away limit to normal and backup access. Script URL is cache-busted with v=32.
+
+
+## HIDEAWAY CASINO prototype
+- `hideaway.html` から `hideaway-casino.html` へ移動できます。
+- HIDEAWAY COIN (HC) はゲーム内のスキルチャレンジ成績で獲得します。
+- REFLEX CHALLENGEは20秒間のタップ数に応じて、2ポイントにつき1 HC（最大20 HC）を付与します。
+- 交換ショップはプロフィール用バッジ・称号・コレクションマークの3種類です。
+- 現金・課金・換金・賭けはありません。
+- 残高と購入済みアイテムはlocalStorageに保存する試作です。クライアント側保存のため不正防止や端末間同期はありません。

@@ -9,8 +9,8 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
 .signal-digit{appearance:none;border:0;padding:0 3px;margin:0;background:transparent;color:#58c8f4;font:inherit;letter-spacing:inherit;line-height:inherit;cursor:pointer}
 .clock{font:inherit;letter-spacing:.08em;color:#8db4c8;font-variant-numeric:tabular-nums}
 .tile-area{display:none;margin-top:24px}.tile-area.show{display:block}.tile-title{font-size:11px;letter-spacing:.16em;color:#58c8f4;margin-bottom:12px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(300px,100%)}
-.tile{aspect-ratio:1;border:1px solid #b73a42;border-radius:5px;background:#a92d38;cursor:pointer;touch-action:manipulation}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(360px,100%)}
+.tile{aspect-ratio:1;border:1px solid #b73a42;border-radius:5px;background:#a92d38;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,transform .12s}.tile:disabled{cursor:default;opacity:.9}
 .tile.blue{background:#167bb2;border-color:#62cfff;box-shadow:0 0 12px #168cc766}
 .status{min-height:22px;color:#ffcc83;font-size:12px;margin-top:12px}.result{color:#8ee3ff;font-weight:800;letter-spacing:.18em;margin-top:12px}
 .unlock{display:none;margin-top:14px;padding:11px 18px;border:0;border-radius:6px;background:#147ba8;color:#fff;font-weight:800;cursor:pointer}.unlock.show{display:inline-block}
@@ -21,11 +21,10 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
 <p>TECHNOLOGY HUBの研究ノートを開き、ページの隅や文章の近くにある小さな記録印を2つ探してください。見つけた数字は、表示された順番でメモします。</p>
 <p>数字の並びを手がかりに、正しい順番を見つけてください。時間制限はありません。</p>
 <div class="status" id="status" aria-live="polite"></div>
-<section class="tile-area" id="tileArea"><div class="tile-title">SIGNAL PATTERN</div>
+<section class="tile-area" id="tileArea"><div class="tile-title">SIGNAL MATRIX / 04 × 04</div>
+<p>16個のセルから必要な6個を選び、順序も含めて送信してください。判定は全入力の完了後に行われます。</p>
 <div class="tiles" id="tiles">
-<button class="tile" aria-label="左上"></button><button class="tile" aria-label="上中央"></button><button class="tile" aria-label="右上"></button>
-<button class="tile" aria-label="左中央"></button><button class="tile" aria-label="中央"></button><button class="tile" aria-label="右中央"></button>
-<button class="tile" aria-label="左下"></button><button class="tile" aria-label="下中央"></button><button class="tile" aria-label="右下"></button>
+<button class="tile" type="button" aria-label="セル 1"></button><button class="tile" type="button" aria-label="セル 2"></button><button class="tile" type="button" aria-label="セル 3"></button><button class="tile" type="button" aria-label="セル 4"></button><button class="tile" type="button" aria-label="セル 5"></button><button class="tile" type="button" aria-label="セル 6"></button><button class="tile" type="button" aria-label="セル 7"></button><button class="tile" type="button" aria-label="セル 8"></button><button class="tile" type="button" aria-label="セル 9"></button><button class="tile" type="button" aria-label="セル 10"></button><button class="tile" type="button" aria-label="セル 11"></button><button class="tile" type="button" aria-label="セル 12"></button><button class="tile" type="button" aria-label="セル 13"></button><button class="tile" type="button" aria-label="セル 14"></button><button class="tile" type="button" aria-label="セル 15"></button><button class="tile" type="button" aria-label="セル 16"></button>
 </div><div class="result" id="tileResult" aria-live="polite"></div>
 <button class="unlock" id="unlock" type="button">UNLOCK →</button></section>
 <div style="font-size:11px;color:#66899e;margin-top:22px">FRAGMENT 01 · SESSION PUZZLE</div>
@@ -39,9 +38,11 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
  const result=document.getElementById('tileResult');
  const unlock=document.getElementById('unlock');
  const sequence=['right-one','left-one','center-four','last-two'];
- const target=new Set([0,2,3,5,7]);
- let progress=0,done=false;
- const reset=()=>{
+ // The solution is deliberately checked as one complete submission.
+ const target=[1,4,6,7,9,14];
+ const targetOrder=[6,1,9,4,14,7];
+ let progress=0,done=false,selected=[],cooldown=false;
+ const resetSignal=()=>{
    progress=0;
    buttons.forEach(b=>b.disabled=false);
    status.textContent='順番を確認して、もう一度試してください。';
@@ -49,7 +50,7 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
  buttons.forEach(button=>button.addEventListener('click',()=>{
    if(done)return;
    const step=button.dataset.step;
-   if(step!==sequence[progress]){reset();return;}
+   if(step!==sequence[progress]){resetSignal();return;}
    button.disabled=true;
    progress++;
    status.textContent=`SIGNAL ${progress} / 4`;
@@ -60,12 +61,36 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
      area.classList.add('show');
    }
  }));
- tiles.forEach(tile=>tile.addEventListener('click',()=>{
-  if(unlock.classList.contains('show'))return;
-  tile.classList.toggle('blue');
-  const selected=new Set(tiles.map((t,i)=>t.classList.contains('blue')?i:-1).filter(i=>i>=0));
-  if(selected.size===target.size&&[...target].every(i=>selected.has(i))){result.textContent='CLEAR';unlock.classList.add('show');}
-  else result.textContent='';
+ const finishAttempt=()=>{
+   const patternOK=selected.length===target.length && target.every(i=>selected.includes(i));
+   const orderOK=selected.length===targetOrder.length && targetOrder.every((v,i)=>selected[i]===v);
+   if(patternOK&&orderOK){
+     result.textContent='SIGNAL ACCEPTED';
+     unlock.classList.add('show');
+     tiles.forEach(t=>t.disabled=true);
+     return;
+   }
+   // Do not disclose whether the pattern or the order was incorrect.
+   cooldown=true;
+   result.textContent='SIGNAL REJECTED · WAIT 15 SECONDS';
+   tiles.forEach(t=>t.disabled=true);
+   let remaining=15;
+   const timer=setInterval(()=>{
+     remaining--;
+     if(remaining>0){result.textContent=`SIGNAL REJECTED · RETRY IN ${remaining}s`;return;}
+     clearInterval(timer);
+     selected=[];
+     tiles.forEach(t=>{t.disabled=false;t.classList.remove('blue');});
+     result.textContent='READY';
+     cooldown=false;
+   },1000);
+ };
+ tiles.forEach((tile,index)=>tile.addEventListener('click',()=>{
+   if(done||cooldown||tile.disabled||selected.length>=6)return;
+   selected.push(index);
+   tile.classList.add('blue');
+   tile.disabled=true;
+   if(selected.length===6)finishAttempt();
  }));
  unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v2','yes');location.href='index.html';});
 })();
