@@ -1,7 +1,1153 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07111e"><title>BLOCK BREAKER | TECHNOLOGY HUB</title><style>
-*{box-sizing:border-box}body{margin:0;background:#07111e;color:#e6f3ff;font-family:system-ui,sans-serif;text-align:center;touch-action:manipulation}main{max-width:900px;margin:auto;padding:16px}h1{color:#70d4ff;letter-spacing:.12em;margin:8px 0}p{color:#a9c4d7;margin:6px}.bar{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px;font-weight:700}canvas{display:block;width:min(100%,720px);height:auto;margin:10px auto;border:1px solid #246184;border-radius:12px;background:#06101b;touch-action:none}button{background:#12334b;color:#dff6ff;border:1px solid #3b91b9;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;margin:5px;min-width:64px}button:active{background:#1c587a}.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:8px}.hint{font-size:12px;max-width:680px;margin:8px auto 16px}a{color:#7bd7ff;text-decoration:none;display:inline-block;margin:10px}
-</style></head><body><main><a href="online-arcade.html">← ONLINE ARCADE</a><h1>BLOCK BREAKER</h1><p>ボールを跳ね返してブロックを消そう</p><div class="bar"><span id="score">SCORE 0</span><span id="level">STAGE 1</span><span id="status">READY</span></div><canvas id="game" width="720" height="480" aria-label="BLOCK BREAKER game area"></canvas><div class="controls"><button id="left">◀</button><button id="right">▶</button></div><p class="hint">パドルは画面を指で左右に動かして操作。キーボードの左右キーにも対応。全ブロックを消すと次のステージへ進み、少しずつボールが速くなります。</p><button id="start">START / RESTART</button></main><script>
-const c=document.getElementById('game'),x=c.getContext('2d'),scoreEl=document.getElementById('score'),levelEl=document.getElementById('level'),statusEl=document.getElementById('status');let running=false,score=0,level=1,raf=0;const W=c.width,H=c.height;function ui(s='PLAYING'){scoreEl.textContent='SCORE '+score;levelEl.textContent='STAGE '+level;statusEl.textContent=s}function stop(msg='GAME OVER'){running=false;cancelAnimationFrame(raf);ui(msg)}function clear(){x.clearRect(0,0,W,H);x.fillStyle='#071522';x.fillRect(0,0,W,H);x.strokeStyle='#12334b';for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}}function text(t,y=H/2){x.fillStyle='#dff6ff';x.font='bold 24px system-ui';x.textAlign='center';x.fillText(t,W/2,y)}
-let paddle={x:W/2-55,y:H-35,w:110,h:12},ball,bricks=[],dx=4,dy=-4,held=false;function reset(){score=0;level=1;paddle.x=W/2-55;ball={x:W/2,y:H-60,r:8,vx:4,vy:-4};bricks=[];for(let r=0;r<4;r++)for(let col=0;col<9;col++)bricks.push({x:35+col*73,y:55+r*27,w:62,h:16,on:true});ui()}function draw(){clear();bricks.forEach(b=>{if(b.on){x.fillStyle=['#39b9e8','#56d6b4','#9b8cff','#f0bb61'][Math.floor((b.y-55)/27)];x.fillRect(b.x,b.y,b.w,b.h)}});x.fillStyle='#7bd7ff';x.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);x.beginPath();x.arc(ball.x,ball.y,ball.r,0,Math.PI*2);x.fillStyle='#fff';x.fill();if(!running)text(statusEl.textContent==='READY'?'BLOCK BREAKER':'TAP START');}function frame(){if(!running)return;clear();ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x<ball.r||ball.x>W-ball.r)ball.vx*=-1;if(ball.y<ball.r)ball.vy*=-1;if(ball.y>H){stop('GAME OVER');draw();return}if(ball.y+ball.r>=paddle.y&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.vy=-Math.abs(ball.vy);ball.vx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*5}for(const b of bricks)if(b.on&&ball.x>b.x&&ball.x<b.x+b.w&&ball.y-ball.r<b.y+b.h&&ball.y+ball.r>b.y){b.on=false;ball.vy*=-1;score+=10;ui()}if(bricks.every(b=>!b.on)){level++;ball.vx*=1.12;ball.vy*=1.12;for(let r=0;r<4;r++)for(let col=0;col<9;col++)bricks.push({x:35+col*73,y:55+r*27,w:62,h:16,on:true});ui()}bricks.forEach(b=>{if(b.on){x.fillStyle='#42c7ed';x.fillRect(b.x,b.y,b.w,b.h)}});x.fillStyle='#7bd7ff';x.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);x.beginPath();x.arc(ball.x,ball.y,ball.r,0,Math.PI*2);x.fillStyle='#fff';x.fill();raf=requestAnimationFrame(frame)}function start(){reset();running=true;frame()}function drawIdle(){clear();text('BREAK THE BLOCKS');}function movePaddle(clientX){const r=c.getBoundingClientRect();paddle.x=Math.max(0,Math.min(W-paddle.w,(clientX-r.left)*W/r.width-paddle.w/2))}c.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons)movePaddle(e.clientX)});c.addEventListener('pointerdown',e=>movePaddle(e.clientX));document.getElementById('left').onclick=()=>paddle.x=Math.max(0,paddle.x-45);document.getElementById('right').onclick=()=>paddle.x=Math.min(W-paddle.w,paddle.x+45);
-document.getElementById('start').addEventListener('click',start);ui('READY');drawIdle();
-</script><script src="lounge-guard.js?v=32"></script></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HIDEAWAY // LOUNGE & CORE ARCADE v43 FINAL MERGE</title>
+<style>
+  :root {
+    --bg-0: #05070e;
+    --bg-1: #0b1120;
+    --panel: rgba(15, 23, 42, 0.9);
+    --panel-border: rgba(125, 211, 252, 0.25);
+    --text-main: #eef6ff;
+    --text-sub: #94a9c6;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --accent-3: #22d3ee;
+    --gold: #fbbf24;
+    --danger: #fb7185;
+    --ok: #34d399;
+    --radius: 14px;
+    --font-ui: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--text-main);
+    background:
+      radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.16), transparent 44%),
+      radial-gradient(circle at 50% 90%, rgba(34, 211, 238, 0.08), transparent 50%),
+      linear-gradient(160deg, var(--bg-0), var(--bg-1));
+    padding: 16px;
+  }
+
+  .app-shell {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+  }
+
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-badge {
+    width: 11px;
+    height: 30px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.06rem;
+    letter-spacing: 0.09em;
+  }
+
+  .brand small {
+    display: block;
+    color: var(--text-sub);
+    font-size: 0.75rem;
+  }
+
+  .site-back {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: .82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .site-back:hover { text-decoration: underline; }
+  @media (max-width: 620px) {
+    .site-back { order: 3; width: 100%; }
+  }
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .pill.hc {
+    color: var(--gold);
+    border-color: rgba(251, 191, 36, 0.38);
+    background: rgba(251, 191, 36, 0.1);
+  }
+
+  .pill.save-ok {
+    color: var(--accent-3);
+    border-color: rgba(34, 211, 238, 0.35);
+    background: rgba(34, 211, 238, 0.08);
+  }
+
+  .pill.lock-active {
+    color: var(--ok);
+    border-color: rgba(52, 211, 153, 0.38);
+    background: rgba(52, 211, 153, 0.1);
+  }
+
+  .pill.lock-expired {
+    color: var(--danger);
+    border-color: rgba(251, 113, 133, 0.38);
+    background: rgba(251, 113, 133, 0.1);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid var(--panel-border);
+    background: rgba(15, 23, 42, 0.75);
+    color: var(--text-sub);
+    padding: 9px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.16s ease;
+  }
+
+  .tab-btn[aria-selected="true"],
+  .tab-btn.active {
+    color: var(--text-main);
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+  }
+
+  .panel {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: rgba(7, 12, 22, 0.74);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 12px;
+    padding: 15px;
+  }
+
+  .card h2, .card h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+  }
+
+  p.muted {
+    margin: 0 0 10px;
+    color: var(--text-sub);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  button {
+    font-family: var(--font-ui);
+    cursor: pointer;
+    border-radius: 9px;
+    border: 1px solid rgba(125, 211, 252, 0.34);
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--text-main);
+    padding: 8px 13px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button:hover {
+    background: rgba(56, 189, 248, 0.28);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
+  }
+  button:active { transform: scale(0.97); }
+
+  button.secondary {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+
+  button.warn {
+    background: rgba(251, 113, 133, 0.16);
+    border-color: rgba(251, 113, 133, 0.38);
+    color: #fecdd3;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-main);
+    background: #04070e;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    border-radius: 9px;
+    padding: 9px;
+    resize: vertical;
+  }
+
+  .item-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.18);
+    border: 1px solid rgba(168, 85, 247, 0.38);
+    color: #f3e8ff;
+  }
+
+  .game-wrap {
+    display: grid;
+    gap: 12px;
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(4, 7, 14, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  .hud strong.accent { color: var(--accent); }
+  .hud strong.gold { color: var(--gold); }
+  .hud strong.ok { color: var(--ok); }
+
+  canvas {
+    width: 100%;
+    max-width: 920px;
+    height: 390px;
+    display: block;
+    margin: 0 auto;
+    border-radius: 12px;
+    background: #04070e;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.05);
+    touch-action: none;
+  }
+
+  .touch-pad {
+    display: none;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .touch-pad { display: grid; }
+    canvas { height: 320px; }
+  }
+
+  .toast {
+    margin-top: 8px;
+    min-height: 1.2em;
+    font-size: 0.8rem;
+    color: var(--ok);
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge"></div>
+      <div>
+        <h1>HIDEAWAY // LOUNGE &amp; CORE ARCADE</h1>
+        <small>v43 FINAL MERGE • TECHNOLOGY HUB ARCADE</small>
+      </div>
+    </div>
+    <a class="site-back" href="online-arcade.html">← ONLINE ARCADE</a>
+    <div class="status-pills">
+      <span id="hcPill" class="pill hc">HC: 0</span>
+      <span id="savePill" class="pill save-ok">STORAGE: CHECKING</span>
+      <span id="lockPill" class="pill lock-expired">SESSION TIMER: READY</span>
+      <button id="refreshLockBtn" class="secondary" type="button">10秒タイマー開始/更新</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="セクション切り替え">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="lounge" type="button">ラウンジ（保存・バックアップ）</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="arcade" type="button">強化ミニゲーム（NEON BREAKER）</button>
+  </nav>
+
+  <!-- ラウンジ＆バックアップ -->
+  <section id="tab-lounge" class="panel active" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>HC SAVE &amp; BACKUP（ラウンジ管理）</h2>
+        <p class="muted">
+          HC残高・所持アイテム・ベストスコアは自動保存されます。10秒タイマーは表示用です。セーブデータはタイマー終了で消去されず、ページ離脱時にも保存を試みます。
+        </p>
+        <div class="btn-row">
+          <button id="addHcBtn" type="button">+100 HC テスト付与</button>
+          <button id="buyItemBtn" class="secondary" type="button">アイテム獲得（50 HC）</button>
+          <button id="showCodeBtn" type="button">SHOW BACKUP CODE</button>
+        </div>
+        <div class="item-list" id="itemList"></div>
+        <div style="margin-top:12px;">
+          <label for="backupOut" class="muted" style="display:block;margin-bottom:4px;">バックアップコード（控えて保管）</label>
+          <textarea id="backupOut" rows="3" readonly placeholder="SHOW BACKUP CODE を押すとコードが生成されます"></textarea>
+        </div>
+        <div id="loungeMsg" class="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h3>RESTORE SAVE（コードから復元）</h3>
+        <p class="muted">
+          ブラウザデータ削除後でも、控えたバックアップコードを貼り付けて復元できます（HW39 / HW41 / HW42 / HW43 対応）。
+        </p>
+        <label for="restoreIn" class="muted" style="display:block;margin-bottom:4px;">復元用コード入力</label>
+        <textarea id="restoreIn" rows="3" placeholder="ここにバックアップコードを貼り付け"></textarea>
+        <div class="btn-row">
+          <button id="restoreBtn" type="button">RESTORE SAVE</button>
+          <button id="exportJsonBtn" class="secondary" type="button">JSONコピー</button>
+          <button id="wipeLocalBtn" class="warn" type="button">ローカルデータ消去テスト</button>
+        </div>
+        <p class="muted" style="margin-top:10px;font-size:0.76rem;">
+          ※バックアップコードは暗号化された認証情報ではありません。第三者に見せず保管してください。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 強化ミニゲーム -->
+  <section id="tab-arcade" class="panel" role="tabpanel">
+    <div class="game-wrap">
+      <div class="hud">
+        <span>STAGE: <strong id="stageVal" class="accent">1</strong></span>
+        <span>SCORE: <strong id="scoreVal">0</strong></span>
+        <span>COMBO: <strong id="comboVal" class="ok">x1</strong></span>
+        <span>LIVES: <strong id="livesVal">3</strong></span>
+        <span>EARNED HC: <strong id="earnedHcVal" class="gold">+0</strong></span>
+        <span>BEST: <strong id="bestScoreVal">0</strong></span>
+      </div>
+      <canvas id="gameCanvas" width="920" height="390"></canvas>
+      <div class="touch-pad" aria-label="モバイル操作ボタン">
+        <button id="touchLeftBtn" class="secondary" type="button">◀ 左移動</button>
+        <button id="touchPauseBtn" class="secondary" type="button">⏸ 一時停止</button>
+        <button id="touchRightBtn" class="secondary" type="button">右移動 ▶</button>
+      </div>
+      <div class="btn-row">
+        <button id="startGameBtn" type="button">ゲーム開始 / リトライ</button>
+        <button id="pauseGameBtn" class="secondary" type="button">一時停止（P / Space）</button>
+        <button id="soundToggleBtn" class="secondary" type="button">効果音: ON</button>
+        <span class="muted" style="align-self:center;">操作: マウス/タッチ移動 または ← → / A D キー（P または Space で一時停止）</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "hideaway_save_v1";
+  const DEFAULT_STATE = {
+    hc: 250,
+    items: ["NEON_PASS"],
+    bestScore: 0,
+    updatedAt: Date.now()
+  };
+
+  let storageAvailable = false;
+  let state = loadState();
+  let lockUntil = Date.now() + 10000;
+  let soundEnabled = true;
+  let audioCtx = null;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const hcPill = document.getElementById("hcPill");
+  const savePill = document.getElementById("savePill");
+  const lockPill = document.getElementById("lockPill");
+  const itemList = document.getElementById("itemList");
+  const backupOut = document.getElementById("backupOut");
+  const restoreIn = document.getElementById("restoreIn");
+  const loungeMsg = document.getElementById("loungeMsg");
+
+  function checkStorageAvailable() {
+    try {
+      const testKey = "__hw_test__";
+      localStorage.setItem(testKey, "1");
+      localStorage.removeItem(testKey);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  storageAvailable = checkStorageAvailable();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STATE };
+      const parsed = JSON.parse(raw);
+      return {
+        hc: Number.isFinite(parsed.hc) ? Math.max(0, Math.floor(parsed.hc)) : DEFAULT_STATE.hc,
+        items: Array.isArray(parsed.items) ? parsed.items.slice(0, 40) : [...DEFAULT_STATE.items],
+        bestScore: Number.isFinite(parsed.bestScore) ? Math.max(0, Math.floor(parsed.bestScore)) : 0,
+        updatedAt: parsed.updatedAt || Date.now()
+      };
+    } catch {
+      return { ...DEFAULT_STATE };
+    }
+  }
+
+  function saveState(reason = "AUTO_SAVE") {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageAvailable = true;
+    } catch {
+      storageAvailable = false;
+    }
+    renderUI(reason);
+  }
+
+  function encodeBackup(obj) {
+    const payload = JSON.stringify({ v: 43, hc: obj.hc, items: obj.items, bestScore: obj.bestScore || 0 });
+    const bytes = new TextEncoder().encode(payload);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return "HW43-" + btoa(bin);
+  }
+
+  function decodeBackup(code) {
+    const trimmed = (code || "").trim();
+    const rawB64 = (trimmed.startsWith("HW43-") || trimmed.startsWith("HW42-") || trimmed.startsWith("HW41-") || trimmed.startsWith("HW39-"))
+      ? trimmed.slice(5)
+      : trimmed;
+    const bin = atob(rawB64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const text = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(text);
+    if (typeof parsed.hc !== "number" || !Number.isFinite(parsed.hc) || parsed.hc < 0) {
+      throw new Error("INVALID_HC");
+    }
+    if (!Array.isArray(parsed.items)) {
+      throw new Error("INVALID_ITEMS");
+    }
+    return {
+      hc: Math.floor(parsed.hc),
+      items: parsed.items.map(String).slice(0, 40),
+      bestScore: Number.isFinite(parsed.bestScore) ? Math.max(0, Math.floor(parsed.bestScore)) : 0,
+      updatedAt: Date.now()
+    };
+  }
+
+  function beep(freq = 520, duration = 0.07, type = "sine") {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch {
+      // 音声ブロック時は無視
+    }
+  }
+
+  function renderUI(msg = "") {
+    hcPill.textContent = `HC: ${state.hc.toLocaleString()}`;
+    savePill.textContent = storageAvailable ? "LOCAL SAVE: READY" : "LOCAL SAVE: MEMORY ONLY";
+    savePill.className = storageAvailable ? "pill save-ok" : "pill lock-expired";
+    itemList.innerHTML = "";
+    state.items.forEach((it) => {
+      const span = document.createElement("span");
+      span.className = "chip";
+      span.textContent = it;
+      itemList.appendChild(span);
+    });
+    if (bestScoreVal) bestScoreVal.textContent = state.bestScore.toLocaleString();
+    if (msg) loungeMsg.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  }
+
+  function updateLockBadge() {
+    const rem = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+    if (rem > 0) {
+      lockPill.textContent = `SESSION TIMER: ${rem}s`;
+      lockPill.className = "pill lock-active";
+    } else {
+      lockPill.textContent = "SESSION TIMER: READY (DATA SAFE)";
+      lockPill.className = "pill lock-expired";
+    }
+  }
+
+  // タブ切り替え
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+  document.getElementById("refreshLockBtn").addEventListener("click", () => {
+    lockUntil = Date.now() + 10000;
+    updateLockBadge();
+    beep(660, 0.08, "triangle");
+  });
+
+  document.getElementById("addHcBtn").addEventListener("click", () => {
+    state.hc += 100;
+    beep(740, 0.08, "sine");
+    saveState("HC +100 SAVED");
+  });
+
+  document.getElementById("buyItemBtn").addEventListener("click", () => {
+    if (state.hc < 50) {
+      renderUI("HCが足りません（50 HC必要）");
+      return;
+    }
+    state.hc -= 50;
+    const pool = ["CORE_SHARD", "CYBER_KEY", "FLUX_CELL", "PULSE_MOD", "OVERDRIVE_CORE"];
+    const picked = pool[state.items.length % pool.length] + "#" + (state.items.length + 1);
+    state.items.push(picked);
+    beep(587, 0.09, "triangle");
+    saveState(`ACQUIRED ${picked}`);
+  });
+
+  document.getElementById("showCodeBtn").addEventListener("click", () => {
+    backupOut.value = encodeBackup(state);
+    beep(880, 0.07, "sine");
+    renderUI("BACKUP CODE GENERATED");
+  });
+
+  document.getElementById("restoreBtn").addEventListener("click", () => {
+    try {
+      const restored = decodeBackup(restoreIn.value);
+      state = restored;
+      beep(920, 0.12, "triangle");
+      saveState(`RESTORED (HC: ${state.hc})`);
+    } catch {
+      beep(210, 0.16, "sawtooth");
+      renderUI("ERROR: バックアップコードの形式が正しくありません");
+    }
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+    const jsonStr = JSON.stringify({ hc: state.hc, items: state.items, bestScore: state.bestScore }, null, 2);
+    backupOut.value = jsonStr;
+    try {
+      await navigator.clipboard?.writeText(jsonStr);
+      renderUI("JSON COPIED TO CLIPBOARD");
+    } catch {
+      renderUI("JSON OUTPUT READY");
+    }
+  });
+
+  document.getElementById("wipeLocalBtn").addEventListener("click", () => {
+    const confirmed = window.confirm("ローカル保存データ（HC・所持アイテム・ベストスコア）を消去しますか？バックアップコードがあれば後から復元できます。");
+    if (!confirmed) {
+      renderUI("WIPE CANCELLED");
+      return;
+    }
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ストレージ制限時も継続
+    }
+    state = { hc: 0, items: [], bestScore: 0, updatedAt: Date.now() };
+    beep(240, 0.15, "sawtooth");
+    saveState("LOCAL STORAGE WIPED (RESTORE WITH CODE)");
+  });
+
+  window.addEventListener("pagehide", () => {
+    try {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // 離脱時の例外は無視
+    }
+  });
+
+  // 強化ミニゲーム：NEON CORE BREAKER v43（固定60Hz + rAF + パワーアップ＆ステージ）
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const stageVal = document.getElementById("stageVal");
+  const scoreVal = document.getElementById("scoreVal");
+  const comboVal = document.getElementById("comboVal");
+  const livesVal = document.getElementById("livesVal");
+  const earnedHcVal = document.getElementById("earnedHcVal");
+  const bestScoreVal = document.getElementById("bestScoreVal");
+  const soundToggleBtn = document.getElementById("soundToggleBtn");
+  const pauseGameBtn = document.getElementById("pauseGameBtn");
+
+  let keys = { left: false, right: false };
+  let game = null;
+  let particles = [];
+  let floatingTexts = [];
+  let powerUps = [];
+  let shakeTime = 0;
+
+  function buildBricksForStage(stageNum) {
+    const cols = 10;
+    const rows = Math.min(6, 4 + Math.floor((stageNum - 1) / 2));
+    const pad = 8;
+    const topOffset = 44;
+    const brickW = (canvas.width - pad * (cols + 1)) / cols;
+    const brickH = 20;
+    const bricks = [];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (stageNum >= 2 && r === rows - 1 && (c === 0 || c === cols - 1)) continue;
+        const hp = r === 0 ? (stageNum >= 2 ? 3 : 2) : (r === 1 && stageNum >= 3 ? 2 : 1);
+        const dropType = ((r * 7 + c * 3 + stageNum) % 9 === 0)
+          ? (Math.random() > 0.5 ? "WIDE" : "MULTI")
+          : null;
+        bricks.push({
+          x: pad + c * (brickW + pad),
+          y: topOffset + r * (brickH + pad),
+          w: brickW,
+          h: brickH,
+          hp,
+          maxHp: hp,
+          dropType,
+          alive: true
+        });
+      }
+    }
+    return bricks;
+  }
+
+  function createGame(stageNum = 1, keepStats = null) {
+    // 速度単位は px/秒（60fps基準の従来値 * 60 に換算）
+    const baseSpeed = (4.0 + (stageNum - 1) * 0.45) * 60;
+    const paddleW = 124;
+    const paddleX = canvas.width / 2 - paddleW / 2;
+    const paddleY = canvas.height - 28;
+    return {
+      running: true,
+      paused: false,
+      stage: stageNum,
+      score: keepStats ? keepStats.score : 0,
+      combo: 1,
+      lives: keepStats ? keepStats.lives : 3,
+      earnedHc: keepStats ? keepStats.earnedHc : 0,
+      wideTimer: 0, // 秒単位
+      paddle: { x: paddleX, y: paddleY, w: paddleW, baseW: paddleW, h: 13 },
+      balls: [
+        { x: canvas.width / 2, y: paddleY - 12, vx: baseSpeed * 0.72, vy: -baseSpeed * 0.7, r: 7 }
+      ],
+      bricks: buildBricksForStage(stageNum)
+    };
+  }
+
+  function spawnParticles(x, y, color, count = 12) {
+    if (prefersReducedMotion) return;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+      const spd = (1.6 + Math.random() * 3.6) * 60;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.45,
+        maxLife: 0.45,
+        color
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = "#fbbf24") {
+    floatingTexts.push({ x, y, text, color, life: 0.7, maxLife: 0.7 });
+  }
+
+  function updateHud() {
+    if (!game) return;
+    stageVal.textContent = game.stage;
+    scoreVal.textContent = game.score.toLocaleString();
+    comboVal.textContent = `x${game.combo}`;
+    livesVal.textContent = game.lives;
+    earnedHcVal.textContent = `+${game.earnedHc}`;
+    bestScoreVal.textContent = state.bestScore.toLocaleString();
+  }
+
+  function recordScore(pts) {
+    if (!game) return;
+    game.score += pts;
+    if (game.score > state.bestScore) {
+      state.bestScore = game.score;
+    }
+  }
+
+  function togglePause() {
+    if (!game || !game.running) return;
+    game.paused = !game.paused;
+    pauseGameBtn.textContent = game.paused ? "再開（P / Space）" : "一時停止（P / Space）";
+  }
+
+  function stepGame(dt) {
+    if (!game || !game.running || game.paused) return;
+    const p = game.paddle;
+
+    if (game.wideTimer > 0) {
+      game.wideTimer = Math.max(0, game.wideTimer - dt);
+      p.w = Math.min(200, p.baseW * 1.55);
+    } else {
+      p.w = p.baseW;
+    }
+
+    const paddleSpeed = 8.5 * 60;
+    if (keys.left) p.x -= paddleSpeed * dt;
+    if (keys.right) p.x += paddleSpeed * dt;
+    p.x = Math.max(6, Math.min(canvas.width - p.w - 6, p.x));
+
+    // パワーアップ落下処理
+    for (const pu of powerUps) {
+      pu.y += pu.vy * dt;
+      if (
+        pu.y + pu.r >= p.y &&
+        pu.y - pu.r <= p.y + p.h &&
+        pu.x + pu.r >= p.x &&
+        pu.x - pu.r <= p.x + p.w
+      ) {
+        pu.collected = true;
+        beep(840, 0.1, "triangle");
+        if (pu.type === "WIDE") {
+          game.wideTimer = 7.0;
+          addFloatingText(p.x + p.w / 2, p.y - 10, "WIDE PADDLE!", "#34d399");
+        } else if (pu.type === "MULTI") {
+          const base = game.balls[0] || { x: p.x + p.w / 2, y: p.y - 12, vx: 230, vy: -260, r: 7 };
+          if (game.balls.length < 4) {
+            game.balls.push({
+              x: base.x,
+              y: base.y,
+              vx: -(base.vx || 220),
+              vy: -Math.abs(base.vy || 250),
+              r: 7
+            });
+          }
+          addFloatingText(p.x + p.w / 2, p.y - 10, "MULTI CORE!", "#a855f7");
+        }
+      }
+    }
+    powerUps = powerUps.filter((pu) => !pu.collected && pu.y < canvas.height + 20);
+
+    // ボール更新（経過時間 dt ベース）
+    for (const b of game.balls) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); beep(420, 0.03); }
+      if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx = -Math.abs(b.vx); beep(420, 0.03); }
+      if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); beep(420, 0.03); }
+
+      if (b.vy > 0 && b.y + b.r >= p.y && b.y - b.r <= p.y + p.h && b.x + b.r >= p.x && b.x - b.r <= p.x + p.w) {
+        const hitPos = Math.max(-1, Math.min(1, (b.x - (p.x + p.w / 2)) / (p.w / 2)));
+        const maxSpd = (9.2 + (game.stage - 1) * 0.4) * 60;
+        const speed = Math.min(maxSpd, Math.hypot(b.vx, b.vy) * 1.025);
+        const angle = hitPos * (Math.PI / 3);
+        b.vx = speed * Math.sin(angle);
+        b.vy = -Math.abs(speed * Math.cos(angle));
+        game.combo = 1;
+        beep(520, 0.05, "triangle");
+        updateHud();
+      }
+
+      for (const br of game.bricks) {
+        if (!br.alive) continue;
+        if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+          br.hp -= 1;
+          b.vy *= -1;
+          if (br.hp <= 0) {
+            br.alive = false;
+            const pts = 50 * game.combo * game.stage;
+            recordScore(pts);
+            game.combo = Math.min(10, game.combo + 1);
+            const hcGain = 5 * Math.min(4, Math.ceil(game.combo / 2));
+            game.earnedHc += hcGain;
+            state.hc += hcGain;
+            saveState(`ARCADE +${hcGain} HC`);
+            spawnParticles(br.x + br.w / 2, br.y + br.h / 2, "#38bdf8", 12);
+            addFloatingText(br.x + br.w / 2, br.y, `+${pts}`, "#38bdf8");
+            beep(660 + game.combo * 45, 0.06, "sine");
+
+            if (br.dropType) {
+              powerUps.push({
+                x: br.x + br.w / 2,
+                y: br.y + br.h / 2,
+                vy: 135,
+                r: 8,
+                type: br.dropType,
+                collected: false
+              });
+            }
+          } else {
+            spawnParticles(br.x + br.w / 2, br.y + br.h / 2, "#fbbf24", 6);
+            beep(390, 0.05, "square");
+          }
+          updateHud();
+          break;
+        }
+      }
+    }
+
+    game.balls = game.balls.filter((b) => b.y - b.r <= canvas.height);
+
+    const aliveCount = game.bricks.filter((br) => br.alive).length;
+    if (aliveCount === 0) {
+      const clearBonus = 60 * game.stage;
+      state.hc += clearBonus;
+      game.earnedHc += clearBonus;
+      recordScore(300 * game.stage);
+      saveState(`STAGE ${game.stage} CLEAR +${clearBonus} HC`);
+      beep(880, 0.14, "triangle");
+      if (!prefersReducedMotion) shakeTime = 0.12;
+      game = createGame(game.stage + 1, {
+        score: game.score,
+        lives: game.lives,
+        earnedHc: game.earnedHc
+      });
+      powerUps = [];
+      updateHud();
+      return;
+    }
+
+    if (game.balls.length === 0) {
+      game.lives -= 1;
+      game.combo = 1;
+      if (!prefersReducedMotion) shakeTime = 0.18;
+      beep(200, 0.16, "sawtooth");
+      if (game.lives <= 0) {
+        game.running = false;
+        saveState(`RUN FINISHED (SCORE ${game.score})`);
+      } else {
+        const spd = (4.0 + (game.stage - 1) * 0.45) * 60;
+        game.balls = [{
+          x: p.x + p.w / 2,
+          y: p.y - 14,
+          vx: spd * 0.72 * (Math.random() > 0.5 ? 1 : -1),
+          vy: -spd * 0.7,
+          r: 7
+        }];
+      }
+      updateHud();
+    }
+  }
+
+  function drawScene(dt) {
+    ctx.save();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (shakeTime > 0 && !prefersReducedMotion) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      const dx = (Math.random() - 0.5) * 6;
+      const dy = (Math.random() - 0.5) * 6;
+      ctx.translate(dx, dy);
+    }
+
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    if (!game) {
+      ctx.fillStyle = "#eef6ff";
+      ctx.font = "600 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("「ゲーム開始 / リトライ」を押してスタート（rAF・パワーアップ・ステージ進行対応）", canvas.width / 2, canvas.height / 2);
+      ctx.restore();
+      return;
+    }
+
+    for (const br of game.bricks) {
+      if (!br.alive) continue;
+      if (br.hp >= 3) ctx.fillStyle = "#ec4899";
+      else if (br.hp === 2) ctx.fillStyle = "#a855f7";
+      else ctx.fillStyle = br.dropType ? "#22d3ee" : "#38bdf8";
+
+      ctx.beginPath();
+      ctx.roundRect(br.x, br.y, br.w, br.h, 5);
+      ctx.fill();
+    }
+
+    for (const pu of powerUps) {
+      ctx.fillStyle = pu.type === "WIDE" ? "#34d399" : "#c084fc";
+      ctx.beginPath();
+      ctx.arc(pu.x, pu.y, pu.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = game.wideTimer > 0 ? "#34d399" : "#eef6ff";
+    ctx.beginPath();
+    ctx.roundRect(game.paddle.x, game.paddle.y, game.paddle.w, game.paddle.h, 6);
+    ctx.fill();
+
+    ctx.fillStyle = "#fbbf24";
+    for (const b of game.balls) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    particles = particles.filter((pt) => pt.life > 0);
+    for (const pt of particles) {
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x, pt.y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    floatingTexts = floatingTexts.filter((ft) => ft.life > 0);
+    ctx.font = "700 13px monospace";
+    ctx.textAlign = "center";
+    for (const ft of floatingTexts) {
+      ft.y -= 42 * dt;
+      ft.life -= dt;
+      ctx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.5));
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    if (game.paused && game.running) {
+      ctx.fillStyle = "rgba(4, 7, 14, 0.68)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#eef6ff";
+      ctx.font = "700 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PAUSED — P / Space または再開ボタンで続行", canvas.width / 2, canvas.height / 2);
+    } else if (!game.running) {
+      ctx.fillStyle = "rgba(4, 7, 14, 0.74)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#eef6ff";
+      ctx.font = "700 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`GAME OVER — SCORE ${game.score.toLocaleString()} (+${game.earnedHc} HC)`, canvas.width / 2, canvas.height / 2);
+    }
+
+    ctx.restore();
+  }
+
+  document.getElementById("startGameBtn").addEventListener("click", () => {
+    game = createGame(1, null);
+    particles = [];
+    floatingTexts = [];
+    powerUps = [];
+    pauseGameBtn.textContent = "一時停止（P / Space）";
+    updateHud();
+    beep(600, 0.08, "sine");
+  });
+
+  pauseGameBtn.addEventListener("click", togglePause);
+  document.getElementById("touchPauseBtn").addEventListener("click", togglePause);
+
+  const leftBtn = document.getElementById("touchLeftBtn");
+  const rightBtn = document.getElementById("touchRightBtn");
+  const clearKeys = () => { keys.left = false; keys.right = false; };
+  leftBtn.addEventListener("pointerdown", (e) => { leftBtn.setPointerCapture?.(e.pointerId); keys.left = true; });
+  leftBtn.addEventListener("pointerup", () => { keys.left = false; });
+  leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
+  leftBtn.addEventListener("pointercancel", () => { keys.left = false; });
+  rightBtn.addEventListener("pointerdown", (e) => { rightBtn.setPointerCapture?.(e.pointerId); keys.right = true; });
+  rightBtn.addEventListener("pointerup", () => { keys.right = false; });
+  rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
+  rightBtn.addEventListener("pointercancel", () => { keys.right = false; });
+  window.addEventListener("blur", clearKeys);
+
+  soundToggleBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundToggleBtn.textContent = `効果音: ${soundEnabled ? "ON" : "OFF"}`;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const target = e.target;
+    const tag = target && target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
+    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = true;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = true;
+    if ((e.key.toLowerCase() === "p" || e.code === "Space") && !e.repeat) togglePause();
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") keys.left = false;
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") keys.right = false;
+  });
+
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!game || game.paused) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const x = (e.clientX - rect.left) * scaleX;
+    game.paddle.x = Math.max(6, Math.min(canvas.width - game.paddle.w - 6, x - game.paddle.w / 2));
+  });
+
+  // 固定60Hzで物理演算し、描画だけをrequestAnimationFrameに任せる。
+  // 低FPS時の大きな移動量によるブロック抜けを抑え、タブ復帰時の時間飛びも防止。
+  const FIXED_STEP = 1 / 60;
+  const STEP_MS = 1000 / 60;
+  let lastFrame = 0;
+  let accumulator = 0;
+  function frameLoop(now) {
+    if (!lastFrame) lastFrame = now;
+    const elapsedMs = Math.min(100, Math.max(0, now - lastFrame));
+    lastFrame = now;
+
+    if (document.hidden) {
+      accumulator = 0;
+    } else {
+      accumulator += elapsedMs;
+      let steps = 0;
+      while (accumulator >= STEP_MS && steps < 5) {
+        stepGame(FIXED_STEP);
+        accumulator -= STEP_MS;
+        steps++;
+      }
+      // 遅延が大きい場合は無制限の追いつき処理を避ける。
+      if (steps === 5) accumulator = 0;
+    }
+
+    updateLockBadge();
+    drawScene(Math.min(0.05, elapsedMs / 1000));
+    requestAnimationFrame(frameLoop);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    accumulator = 0;
+    lastFrame = 0;
+    clearKeys();
+    if (document.hidden && game && game.running) {
+      game.paused = true;
+      pauseGameBtn.textContent = "再開（P / Space）";
+    }
+  });
+  window.addEventListener("blur", () => {
+    clearKeys();
+    accumulator = 0;
+    lastFrame = 0;
+  });
+  window.addEventListener("pagehide", () => {
+    try {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // 保存領域が使えない場合もページ終了を妨げない
+    }
+  });
+
+  renderUI("READY");
+  updateLockBadge();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+</body>
+</html>
+
