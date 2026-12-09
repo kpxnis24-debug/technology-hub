@@ -24,7 +24,7 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
 <section class="tile-area" id="tileArea"><div class="tile-title">SIGNAL MATRIX / 04 × 04</div>
 <p>16個の赤いセルから、正しい位置を正しい順番でタップしてください。6個目を押すと自動で判定されます。</p>
 <div class="tiles" id="tiles">
-<button class="tile" type="button" aria-label="セル 1"></button><button class="tile" type="button" aria-label="セル 2"></button><button class="tile" type="button" aria-label="セル 3"></button><button class="tile" type="button" aria-label="セル 4"></button><button class="tile" type="button" aria-label="セル 5"></button><button class="tile" type="button" aria-label="セル 6"></button><button class="tile" type="button" aria-label="セル 7"></button><button class="tile" type="button" aria-label="セル 8"></button><button class="tile" type="button" aria-label="セル 9"></button><button class="tile" type="button" aria-label="セル 10"></button><button class="tile" type="button" aria-label="セル 11"></button><button class="tile" type="button" aria-label="セル 12"></button><button class="tile" type="button" aria-label="セル 13"></button><button class="tile" type="button" aria-label="セル 14"></button><button class="tile" type="button" aria-label="セル 15"></button><button class="tile" type="button" aria-label="セル 16"></button>
+<button class="tile" type="button" data-number="7" aria-label="セル"></button><button class="tile" type="button" data-number="8" aria-label="セル"></button><button class="tile" type="button" data-number="9" aria-label="セル"></button><button class="tile" type="button" data-number="15" aria-label="セル"></button><button class="tile" type="button" data-number="4" aria-label="セル"></button><button class="tile" type="button" data-number="5" aria-label="セル"></button><button class="tile" type="button" data-number="6" aria-label="セル"></button><button class="tile" type="button" data-number="14" aria-label="セル"></button><button class="tile" type="button" data-number="1" aria-label="セル"></button><button class="tile" type="button" data-number="2" aria-label="セル"></button><button class="tile" type="button" data-number="3" aria-label="セル"></button><button class="tile" type="button" data-number="13" aria-label="セル"></button><button class="tile" type="button" data-number="0" aria-label="セル"></button><button class="tile" type="button" data-number="10" aria-label="セル"></button><button class="tile" type="button" data-number="11" aria-label="セル"></button><button class="tile" type="button" data-number="12" aria-label="セル"></button>
 </div><div class="result" id="tileResult" aria-live="polite"></div>
 <button class="unlock" id="unlock" type="button">UNLOCK →</button></section>
 <div style="font-size:11px;color:#66899e;margin-top:22px">FRAGMENT 01 · SESSION PUZZLE</div>
@@ -38,9 +38,10 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
  const result=document.getElementById('tileResult');
  const unlock=document.getElementById('unlock');
  const sequence=['right-one','left-one','center-four','last-two'];
- // 正解は位置の順番で判定（画面上に数字は表示しません）。
- const targetOrder=[12,0,8,4,6,2];
- let signalProgress=0,signalComplete=false,solved=false,selected=[],cooldown=false;
+ // 各セルにテンキー配置の番号を割り当て、番号列そのもので判定します。
+ // 画面には番号を表示せず、正解は 0 → 7 → 1 → 4 → 6 → 9 です。
+ const targetNumbers=[0,7,1,4,6,9];
+ let signalProgress=0,signalComplete=false,solved=false,selectedNumbers=[],cooldown=false;
  const resetSignal=()=>{signalProgress=0;buttons.forEach(b=>b.disabled=false);status.textContent='順番を確認して、もう一度試してください。';};
  buttons.forEach(button=>button.addEventListener('click',()=>{
    if(signalComplete)return;
@@ -49,14 +50,14 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
    if(signalProgress===4){signalComplete=true;buttons.forEach(b=>b.disabled=true);status.textContent='SIGNAL COMPLETE';area.classList.add('show');result.textContent='READY · SELECT 6 CELLS IN ORDER';}
  }));
  const finishAttempt=()=>{
-   const orderOK=selected.length===targetOrder.length&&targetOrder.every((value,index)=>selected[index]===value);
+   const orderOK=selectedNumbers.length===targetNumbers.length&&targetNumbers.every((value,index)=>selectedNumbers[index]===value);
    if(orderOK){solved=true;result.textContent='SIGNAL ACCEPTED';unlock.classList.add('show');tiles.forEach(tile=>tile.disabled=true);return;}
    cooldown=true;result.textContent='SIGNAL REJECTED · WAIT 2 SECONDS';tiles.forEach(tile=>tile.disabled=true);let remaining=2;
-   const timer=setInterval(()=>{remaining--;if(remaining>0){result.textContent=`SIGNAL REJECTED · RETRY IN ${remaining}s`;return;}clearInterval(timer);selected=[];tiles.forEach(tile=>{tile.disabled=false;tile.classList.remove('blue');});result.textContent='READY · TRY AGAIN';cooldown=false;},1000);
+   const timer=setInterval(()=>{remaining--;if(remaining>0){result.textContent=`SIGNAL REJECTED · RETRY IN ${remaining}s`;return;}clearInterval(timer);selectedNumbers=[];tiles.forEach(tile=>{tile.disabled=false;tile.classList.remove('blue');});result.textContent='READY · TRY AGAIN';cooldown=false;},1000);
  };
- tiles.forEach((tile,index)=>tile.addEventListener('click',()=>{
-   if(!signalComplete||solved||cooldown||tile.disabled||selected.length>=6)return;
-   selected.push(index);tile.classList.add('blue');tile.disabled=true;if(selected.length===6)finishAttempt();
+ tiles.forEach(tile=>tile.addEventListener('click',()=>{
+   if(!signalComplete||solved||cooldown||tile.disabled||selectedNumbers.length>=targetNumbers.length)return;
+   selectedNumbers.push(Number(tile.dataset.number));tile.classList.add('blue');tile.disabled=true;if(selectedNumbers.length===targetNumbers.length)finishAttempt();
  }));
  unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v2','yes');sessionStorage.setItem('th_command_show_once_v1','yes');location.href='index.html';});
 })();
