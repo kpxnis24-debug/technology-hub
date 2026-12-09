@@ -92,6 +92,6 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
    tile.disabled=true;
    if(selected.length===6)finishAttempt();
  }));
- unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v2','yes');location.href='index.html';});
+ unlock.addEventListener('click',()=>{localStorage.setItem('th_first_signal_complete_v2','yes');sessionStorage.setItem('th_command_show_once_v1','yes');location.href='index.html';});
 })();
 </script></body></html>

@@ -44,3 +44,8 @@ The shared lounge guard now checks hidden-tab elapsed time on visibility, pagehi
 - 交換ショップはプロフィール用バッジ・称号・コレクションマークの3種類です。
 - 現金・課金・換金・賭けはありません。
 - 残高と購入済みアイテムはlocalStorageに保存する試作です。クライアント側保存のため不正防止や端末間同期はありません。
+
+
+## v40 修正
+- LUCKY DRAWのクリック処理を独立して堅牢化。抽選結果・HC報酬・プレイ回数を表示し、保存処理も実行。
+- ホームの⌘リンクはFIRST SIGNALクリア後のみ一時表示し、20秒後またはクリック後に自動で非表示。

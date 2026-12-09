@@ -28,5 +28,30 @@
 </main>
 <footer><div class="foot"><div><div class="foot-brand">TECHNOLOGY HUB</div><small>テクノロジーと創造の実験室</small><div class="notice">※掲載記事・連絡先は公開前に実際の内容へ差し替えてください。</div></div><div style="text-align:right"><small>© 2026 TECHNOLOGY HUB</small><br><a class="command-link" id="commandLink" href="terminal.html" aria-label="CONTROL COMMAND" title="CONTROL COMMAND">⌘</a><a class="egg" id="egg" href="backup-access.html" aria-label="BACKUP ACCESS" title="BACKUP ACCESS">♦</a></div></div></footer>
 <script>
-(()=>{const c=document.getElementById('commandLink');if(localStorage.getItem('th_first_signal_complete_v2')==='yes'){c.classList.add('enabled');c.setAttribute('aria-disabled','false');}else{c.setAttribute('aria-disabled','true');c.addEventListener('click',e=>e.preventDefault());}})();
+(()=>{
+  const commandLink=document.getElementById('commandLink');
+  if(!commandLink)return;
+  const showOnce=sessionStorage.getItem('th_command_show_once_v1')==='yes';
+  sessionStorage.removeItem('th_command_show_once_v1');
+  const hideCommand=()=>{
+    commandLink.classList.remove('enabled');
+    commandLink.setAttribute('aria-disabled','true');
+    commandLink.setAttribute('aria-hidden','true');
+    commandLink.addEventListener('click',event=>event.preventDefault(),{once:true});
+  };
+  if(showOnce){
+    commandLink.classList.add('enabled');
+    commandLink.setAttribute('aria-disabled','false');
+    commandLink.setAttribute('aria-hidden','false');
+    const timer=setTimeout(hideCommand,20000);
+    commandLink.addEventListener('click',()=>{
+      clearTimeout(timer);
+      commandLink.classList.remove('enabled');
+      commandLink.setAttribute('aria-disabled','true');
+      commandLink.setAttribute('aria-hidden','true');
+    },{once:true});
+  }else{
+    hideCommand();
+  }
+})();
 </script></body></html>
