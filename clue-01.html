@@ -39,7 +39,7 @@ main{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:1px solid #287aa0
  const unlock=document.getElementById('unlock');
  const sequence=['right-one','left-one','center-four','last-two'];
  // 正解は位置の順番で判定（画面上に数字は表示しません）。
- const targetOrder=[12,11,13,8,10,5];
+ const targetOrder=[12,0,8,4,6,2];
  let signalProgress=0,signalComplete=false,solved=false,selected=[],cooldown=false;
  const resetSignal=()=>{signalProgress=0;buttons.forEach(b=>b.disabled=false);status.textContent='順番を確認して、もう一度試してください。';};
  buttons.forEach(button=>button.addEventListener('click',()=>{
